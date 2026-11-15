@@ -1,0 +1,8 @@
+{
+  "name": "resturantes- not llot of info ",
+  "description": "Plataforma de micrositios gastronómicos de alta gama para negocios locales con integración de Google Maps, reseñas verificadas y pedidos directos por WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

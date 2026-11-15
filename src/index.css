@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@theme {
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-gold: #C85A2B;
+  --color-gold-light: #DC784D;
+  --color-gold-dark: #A5451C;
+
+  --color-olive: #3E4528;
+  --color-olive-dark: #2E341D;
+  --color-terracotta: #C85A2B;
+  --color-espresso: #1F1D1A;
+
+  --color-cream: #F6F4EF;
+  --color-cream-dark: #EAE6DC;
+
+  --font-heading: 'Playfair Display', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-playfair: 'Playfair Display', Georgia, serif;
+  --font-montserrat-alternates: 'Montserrat Alternates', 'Montserrat', sans-serif;
+  --font-outfit: 'Outfit', sans-serif;
+  --font-montserrat: 'Montserrat', sans-serif;
+}
+
+:root {
+  --background: 43 27% 95%;
+  --foreground: 36 9% 11%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 36 9% 11%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 36 9% 11%;
+
+  --primary: 74 27% 21%;
+  --primary-foreground: 43 27% 97%;
+
+  --secondary: 43 24% 89%;
+  --secondary-foreground: 36 9% 11%;
+
+  --muted: 42 21% 91%;
+  --muted-foreground: 35 6% 42%;
+
+  --accent: 18 65% 48%;
+  --accent-foreground: 0 0% 100%;
+
+  --gold: 18 65% 48%;
+  --gold-light: 18 68% 58%;
+  --gold-dark: 18 68% 38%;
+  --cream: 43 27% 95%;
+  --cream-dark: 43 24% 89%;
+
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 40 21% 88%;
+  --input: 40 21% 88%;
+  --ring: 74 27% 21%;
+
+  --radius: 1rem;
+
+  --font-heading: 'Playfair Display', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-playfair: 'Playfair Display', Georgia, serif;
+  --font-montserrat-alternates: 'Montserrat Alternates', 'Montserrat', sans-serif;
+  --font-outfit: 'Outfit', sans-serif;
+  --font-montserrat: 'Montserrat', sans-serif;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background-color: #3D3025;
+  color: #1F1D1A;
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 6px 24px rgba(28, 22, 18, 0.12);
+}
+
+.glass-dark {
+  background: rgba(28, 22, 18, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-ivory {
+  background: rgba(250, 248, 244, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: #E6E0D4;
+}
+
+.glass-white {
+  background: #FFFFFF;
+  border: 1px solid #EAE5DC;
+  box-shadow: 0 2px 14px rgba(28, 22, 18, 0.05);
+}
+
+.text-gold {
+  color: #C85A2B;
+}
+
+.bg-gold {
+  background-color: #C85A2B;
+}
+
+.border-gold {
+  border-color: #C85A2B;
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, #3E4528, #2E341D);
+}
+
+.terracotta-gradient {
+  background: linear-gradient(135deg, #D56635, #C85A2B);
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-fade-up {
+    animation: none;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

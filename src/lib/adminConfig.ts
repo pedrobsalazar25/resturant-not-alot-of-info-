@@ -1,3 +1,14 @@
+export const DEFAULT_PRODUCTION_DOMAIN = "https://restuarante.pedrobarrios.com";
+
+export function normalizeBaseDomain(domain: string): string {
+  const trimmed = domain.trim().replace(/\/+$/, "");
+  return trimmed || DEFAULT_PRODUCTION_DOMAIN;
+}
+
+export function buildClientMicrositeUrl(slug: string, domain = DEFAULT_PRODUCTION_DOMAIN): string {
+  return `${normalizeBaseDomain(domain)}/b/${slug}`;
+}
+
 export interface HeadingFontOption {
   id: string;
   name: string;

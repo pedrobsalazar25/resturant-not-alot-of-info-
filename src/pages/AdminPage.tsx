@@ -18,15 +18,21 @@ import {
   ChevronRight,
   Compass,
   Coins,
+  Download,
+  Table2,
+  Globe,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useBusiness, type PolishedCopyPatch } from "@/context/BusinessContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import {
+  DEFAULT_PRODUCTION_DOMAIN,
   HEADING_FONT_OPTIONS,
   REGION_TAB_DEFS,
   applyStoredHeadingFont,
   setHeadingFontPreference,
+  buildClientMicrositeUrl,
+  normalizeBaseDomain,
   matchesRegion,
   getCityBadge,
   type RegionFilter,
@@ -55,7 +61,15 @@ export default function AdminPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   const [activeFont, setActiveFont] = useState<string>(() => applyStoredHeadingFont());
+  const [baseDomain, setBaseDomain] = useState<string>(() => {
+    try {
+      return localStorage.getItem("wapedido_admin_domain") || DEFAULT_PRODUCTION_DOMAIN;
+    } catch {
+      return DEFAULT_PRODUCTION_DOMAIN;
+    }
+  });
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [copiedTable, setCopiedTable] = useState(false);
   const [isPolishing, setIsPolishing] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -142,8 +156,17 @@ export default function AdminPage() {
     });
   };
 
+  const handleDomainChange = (next: string) => {
+    setBaseDomain(next);
+    try {
+      localStorage.setItem("wapedido_admin_domain", next);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const handleCopyClientLink = (slug: string, name?: string) => {
-    const url = `${window.location.origin}/b/${slug}`;
+    const url = buildClientMicrositeUrl(slug, baseDomain);
     navigator.clipboard.writeText(url);
     setCopiedSlug(slug);
     toast.success(`Enlace copiado${name ? ` para ${name}` : ""}`, {
@@ -152,6 +175,58 @@ export default function AdminPage() {
     setTimeout(() => {
       setCopiedSlug((prev) => (prev === slug ? null : prev));
     }, 2000);
+  };
+
+  const handleDownloadCsv = () => {
+    const esc = (val: string) => {
+      const clean = String(val ?? "").replace(/\r?\n/g, " ");
+      return /[",]/.test(clean) ? `"${clean.replace(/"/g, '""')}"` : clean;
+    };
+    const header = "Nombre,Ciudad,Teléfono,Categoría,URL";
+    const rows = filteredBusinesses.map((b) =>
+      [
+        b.name,
+        b.city,
+        b.displayPhone || b.phone,
+        b.category,
+        buildClientMicrositeUrl(b.slug, baseDomain),
+      ]
+        .map(esc)
+        .join(",")
+    );
+    const csvContent = "\uFEFF" + [header, ...rows].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `microsites-${regionFilter}-${filteredBusinesses.length}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success(`CSV descargado con ${filteredBusinesses.length} microsites`, {
+      description: "Importa este archivo directamente en Google Sheets.",
+    });
+  };
+
+  const handleCopyForGoogleSheets = () => {
+    const cleanCell = (val: string) => String(val ?? "").replace(/[\t\r\n]+/g, " ").trim();
+    const header = ["Nombre", "Ciudad", "Teléfono", "Categoría", "URL"].join("\t");
+    const rows = filteredBusinesses.map((b) =>
+      [
+        cleanCell(b.name),
+        cleanCell(b.city),
+        cleanCell(b.displayPhone || b.phone),
+        cleanCell(b.category),
+        buildClientMicrositeUrl(b.slug, baseDomain),
+      ].join("\t")
+    );
+    navigator.clipboard.writeText([header, ...rows].join("\n"));
+    setCopiedTable(true);
+    toast.success(`Tabla copiada (${filteredBusinesses.length} filas)`, {
+      description: "Abre Google Sheets y presiona Ctrl+V / Cmd+V para pegarla.",
+    });
+    setTimeout(() => setCopiedTable(false), 2500);
   };
 
   const handleOpenClientView = (slug: string, resetTour = false) => {
@@ -320,9 +395,9 @@ export default function AdminPage() {
 
               <div className="pt-3 border-t border-[#EAE5DC] space-y-1.5 text-xs text-[#4A463F]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#7A746B]">Ruta de cliente</span>
-                  <span className="font-mono text-[#1F1D1A] truncate max-w-[210px]">
-                    /b/{inspectedBusiness.slug}
+                  <span className="text-[#7A746B]">URL de cliente</span>
+                  <span className="font-mono text-[#1F1D1A] truncate max-w-[220px]">
+                    {buildClientMicrositeUrl(inspectedBusiness.slug, baseDomain)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -548,11 +623,55 @@ export default function AdminPage() {
                 <div className="flex items-center gap-2">
                   <Store className="w-4 h-4 text-[#C85A2B]" />
                   <h2 className="text-base font-semibold text-[#1F1D1A]">
-                    Directorio de Microsites
+                    Tabla para Google Sheets
                   </h2>
                 </div>
-                <span className="text-xs text-[#6B655D] font-mono tabular-nums">
-                  Mostrando {rangeStart}–{rangeEnd} de {filteredBusinesses.length.toLocaleString("es-VE")} resultados
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-[#6B655D] font-mono tabular-nums mr-1">
+                    {rangeStart}–{rangeEnd} de {filteredBusinesses.length.toLocaleString("es-VE")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyForGoogleSheets}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCD6C8] bg-[#FAF8F4] hover:bg-[#EAE6DC] text-[#1F1D1A] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    {copiedTable ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#3E4528]" />
+                        <span>Tabla copiada</span>
+                      </>
+                    ) : (
+                      <>
+                        <Table2 className="w-3.5 h-3.5 text-[#3E4528]" />
+                        <span>Copiar para Sheets</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadCsv}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C85A2B] hover:bg-[#A5451C] text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Descargar CSV ({filteredBusinesses.length})</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Domain Base Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#FAF8F4] border border-[#E6E0D4] rounded-lg px-3 py-2 text-xs">
+                <div className="flex items-center gap-1.5 text-[#4A463F] font-medium shrink-0">
+                  <Globe className="w-3.5 h-3.5 text-[#3E4528]" />
+                  <span>Dominio base:</span>
+                </div>
+                <input
+                  type="text"
+                  value={baseDomain}
+                  onChange={(e) => handleDomainChange(e.target.value)}
+                  className="flex-1 bg-white border border-[#DCD6C8] focus:border-[#3E4528] rounded px-2.5 py-1 font-mono text-xs text-[#1F1D1A] outline-none"
+                />
+                <span className="text-[11px] text-[#7A746B] font-mono truncate">
+                  {normalizeBaseDomain(baseDomain)}/b/&lt;slug&gt;
                 </span>
               </div>
 
@@ -602,9 +721,11 @@ export default function AdminPage() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#EAE5DC] bg-[#FAF8F4] text-[11px] font-semibold text-[#6B655D]">
-                    <th className="py-2.5 px-4">Restaurante</th>
-                    <th className="py-2.5 px-3">Ciudad / Estado</th>
-                    <th className="py-2.5 px-3 hidden sm:table-cell">Categoría</th>
+                    <th className="py-2.5 px-4">Nombre</th>
+                    <th className="py-2.5 px-3">Ciudad</th>
+                    <th className="py-2.5 px-3">Teléfono</th>
+                    <th className="py-2.5 px-3 hidden md:table-cell">Categoría</th>
+                    <th className="py-2.5 px-3 hidden xl:table-cell">URL</th>
                     <th className="py-2.5 px-3 text-right">Acciones</th>
                   </tr>
                 </thead>
@@ -614,6 +735,7 @@ export default function AdminPage() {
                     const badge = getCityBadge(biz.city);
                     const polished = isBusinessPolished(biz.slug);
                     const isCopied = copiedSlug === biz.slug;
+                    const fullUrl = buildClientMicrositeUrl(biz.slug, baseDomain);
 
                     return (
                       <tr
@@ -623,7 +745,7 @@ export default function AdminPage() {
                           isSelected ? "bg-[#C85A2B]/8" : "hover:bg-[#FAF8F4]"
                         }`}
                       >
-                        <td className="py-2.5 px-4 max-w-[240px]">
+                        <td className="py-2.5 px-4 max-w-[200px]">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span className="font-semibold text-[#1F1D1A] truncate">
                               {biz.name}
@@ -634,12 +756,12 @@ export default function AdminPage() {
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-[#7A746B] font-mono truncate">
+                          <p className="text-[11px] text-[#7A746B] font-mono truncate xl:hidden">
                             /b/{biz.slug}
                           </p>
                         </td>
 
-                        <td className="py-2.5 px-3 max-w-[180px]">
+                        <td className="py-2.5 px-3 max-w-[165px]">
                           <div className="flex items-center gap-1.5 text-[#4A463F]">
                             <span className="font-mono text-[11px] text-[#3E4528] font-semibold shrink-0">
                               {badge}
@@ -649,8 +771,18 @@ export default function AdminPage() {
                           </div>
                         </td>
 
-                        <td className="py-2.5 px-3 hidden sm:table-cell max-w-[200px] text-[#6B655D]">
+                        <td className="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-[#1F1D1A] tabular-nums">
+                          {biz.displayPhone || biz.phone}
+                        </td>
+
+                        <td className="py-2.5 px-3 hidden md:table-cell max-w-[180px] text-[#6B655D]">
                           <span className="block truncate">{biz.category}</span>
+                        </td>
+
+                        <td className="py-2.5 px-3 hidden xl:table-cell max-w-[210px]">
+                          <span className="block truncate font-mono text-[11px] text-[#3E4528]">
+                            {fullUrl}
+                          </span>
                         </td>
 
                         <td
@@ -661,7 +793,7 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => handleCopyClientLink(biz.slug, biz.name)}
-                              title="Copiar enlace directo del cliente"
+                              title={`Copiar ${fullUrl}`}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[#DCD6C8] bg-white hover:bg-[#FAF8F4] text-[#1F1D1A] text-[11px] font-medium transition-colors cursor-pointer"
                             >
                               {isCopied ? (
@@ -693,7 +825,7 @@ export default function AdminPage() {
 
                   {paginatedBusinesses.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="py-12 px-4 text-center">
+                      <td colSpan={6} className="py-12 px-4 text-center">
                         <p className="text-sm font-medium text-[#1F1D1A]">
                           No se encontraron microsites para "{bizSearch}"
                         </p>

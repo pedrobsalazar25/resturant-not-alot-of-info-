@@ -489,7 +489,9 @@ const HomePage = () => {
                 <div>
                   <p className="text-xs font-body font-semibold text-[#1F1D1A]">Dirección</p>
                   <p className="text-xs text-[#6E6A63] font-body leading-snug mt-0.5">
-                    {activeBusiness.address}, {activeBusiness.city}
+                    {activeBusiness.address
+                      ? `${activeBusiness.address}, ${activeBusiness.city}`
+                      : activeBusiness.city}
                   </p>
                 </div>
               </div>

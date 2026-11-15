@@ -4,11 +4,25 @@ import type { BusinessProfile } from "@/types/business";
 import { INITIAL_BUSINESSES, ALJ_ANNA_PROFILE, createBusinessFromGmbData } from "@/data/businesses";
 import { ALL_VALENCIA_BUSINESSES } from "@/data/allValenciaList";
 import { SHEET_BUSINESSES } from "@/data/sheetBusinesses";
+import { SECOND_SHEET_BUSINESSES } from "@/data/secondSheetBusinesses";
+import { THIRD_SHEET_BUSINESSES } from "@/data/thirdSheetBusinesses";
+import { FOURTH_SHEET_BUSINESSES } from "@/data/fourthSheetBusinesses";
+import { FIFTH_SHEET_BUSINESSES } from "@/data/fifthSheetBusinesses";
+import { SIXTH_SHEET_BUSINESSES } from "@/data/sixthSheetBusinesses";
 
 const COMBINED_INITIAL_BUSINESSES: BusinessProfile[] = (() => {
   const seen = new Set<string>();
   const list: BusinessProfile[] = [];
-  for (const b of [...SHEET_BUSINESSES, ...INITIAL_BUSINESSES, ...ALL_VALENCIA_BUSINESSES]) {
+  for (const b of [
+    ...SIXTH_SHEET_BUSINESSES,
+    ...FIFTH_SHEET_BUSINESSES,
+    ...FOURTH_SHEET_BUSINESSES,
+    ...THIRD_SHEET_BUSINESSES,
+    ...SECOND_SHEET_BUSINESSES,
+    ...SHEET_BUSINESSES,
+    ...INITIAL_BUSINESSES,
+    ...ALL_VALENCIA_BUSINESSES,
+  ]) {
     if (!seen.has(b.slug)) {
       seen.add(b.slug);
       list.push(b);

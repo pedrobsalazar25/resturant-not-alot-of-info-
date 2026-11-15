@@ -3621,6 +3621,7 @@ export const INITIAL_BUSINESSES: BusinessProfile[] = [
 // Parser function that turns any Google My Business URL or parsed payload into a complete BusinessProfile
 export function createBusinessFromGmbData(data: {
   url: string;
+  slug?: string;
   name?: string;
   rawName?: string;
   source?: "sheet" | "gmb";
@@ -3629,6 +3630,7 @@ export function createBusinessFromGmbData(data: {
   email?: string;
   address?: string;
   city?: string;
+  mapQuery?: string;
   rating?: number;
   reviewCount?: number;
   specialty?: string;
@@ -3661,7 +3663,7 @@ export function createBusinessFromGmbData(data: {
   }
 
   const name = extractedName?.trim() || "Nuevo Negocio Local";
-  const slug = slugify(name);
+  const slug = data.slug?.trim() || slugify(name);
   const cleanEmail = data.email?.trim() || `info@${slug.replace(/-/g, "")}.com`;
 
   // Detect city and coordinates from URL or address
@@ -3697,8 +3699,34 @@ export function createBusinessFromGmbData(data: {
         detectedCity = "Maturín, Estado Monagas, Venezuela";
       } else if (lowerContext.includes("valencia") || lowerContext.includes("naguanagua") || lowerContext.includes("carabobo")) {
         detectedCity = "Valencia, Estado Carabobo, Venezuela";
-      } else if (lowerContext.includes("zulia") || lowerContext.includes("sierra maestra")) {
-        detectedCity = "Sierra Maestra, Estado Zulia, Venezuela";
+      } else if (lowerContext.includes("caracas") || lowerContext.includes("distrito capital") || lowerContext.includes("galipán") || lowerContext.includes("galipan") || lowerContext.includes("chacao") || lowerContext.includes("baruta")) {
+        detectedCity = "Caracas, Distrito Capital, Venezuela";
+      } else if (lowerContext.includes("maracaibo") || lowerContext.includes("zulia")) {
+        detectedCity = "Maracaibo, Estado Zulia, Venezuela";
+      } else if (lowerContext.includes("trujillo") || lowerContext.includes("valera")) {
+        detectedCity = "Valera, Estado Trujillo, Venezuela";
+      } else if (lowerContext.includes("guárico") || lowerContext.includes("guarico") || lowerContext.includes("san juan de los morros") || lowerContext.includes("calabozo")) {
+        detectedCity = "San Juan de Los Morros, Estado Guárico, Venezuela";
+      } else if (lowerContext.includes("yaracuy") || lowerContext.includes("san felipe") || lowerContext.includes("yaritagua")) {
+        detectedCity = "San Felipe, Estado Yaracuy, Venezuela";
+      } else if (lowerContext.includes("cojedes") || lowerContext.includes("san carlos") || lowerContext.includes("tinaquillo")) {
+        detectedCity = "San Carlos, Estado Cojedes, Venezuela";
+      } else if (lowerContext.includes("apure") || lowerContext.includes("san fernando de apure") || lowerContext.includes("guasdualito") || lowerContext.includes("achaguas")) {
+        detectedCity = "San Fernando de Apure, Estado Apure, Venezuela";
+      } else if (lowerContext.includes("nueva esparta") || lowerContext.includes("margarita") || lowerContext.includes("porlamar") || lowerContext.includes("pampatar") || lowerContext.includes("la asunción") || lowerContext.includes("juangriego")) {
+        detectedCity = "Porlamar, Estado Nueva Esparta, Venezuela";
+      } else if (lowerContext.includes("barinas") || lowerContext.includes("socopó") || lowerContext.includes("barinitas")) {
+        detectedCity = "Barinas, Estado Barinas, Venezuela";
+      } else if (
+        lowerContext.includes("portuguesa") ||
+        lowerContext.includes("acarigua") ||
+        lowerContext.includes("araure") ||
+        lowerContext.includes("guanare") ||
+        lowerContext.includes("guanarito") ||
+        lowerContext.includes("biscucuy") ||
+        lowerContext.includes("villa bruzual")
+      ) {
+        detectedCity = "Acarigua, Estado Portuguesa, Venezuela";
       } else if (lowerContext.includes("san antonio") || lowerContext.includes("miranda")) {
         detectedCity = "San Antonio de Los Altos, Estado Miranda, Venezuela";
       } else {
@@ -3802,7 +3830,12 @@ export function createBusinessFromGmbData(data: {
 
   cleanSpecialty = cleanSpecialty || `Lo mejor de ${cleanCategory} con atención de primera`;
 
-  const mapQuery = lat && lng ? `${lat},${lng}` : encodeURIComponent(data.address ? `${name}, ${data.address}` : `${name}, ${detectedCity}`);
+  const mapQuery =
+    lat && lng
+      ? `${lat},${lng}`
+      : data.mapQuery
+        ? encodeURIComponent(data.mapQuery)
+        : encodeURIComponent(data.address ? `${name}, ${data.address}` : `${name}, ${detectedCity}`);
   const mapEmbedUrl = lat && lng 
     ? `https://maps.google.com/maps?q=${lat},${lng}&hl=es&z=16&output=embed`
     : `https://maps.google.com/maps?q=${mapQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
@@ -3826,15 +3859,15 @@ export function createBusinessFromGmbData(data: {
     mainDishImg = dishPaellaMariscos;
     secondaryDishImg = heroSpaPaella;
     dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("pollo") || catLower.includes("chicken")) {
+  } else if (catLower.includes("pollo") || catLower.includes("chicken") || catLower.includes("broaster") || catLower.includes("asobroste") || catLower.includes("alitas") || catLower.includes("wings") || catLower.includes("poyo")) {
     mainDishImg = heroPolloBrasas;
     secondaryDishImg = dishParrilladaMixta;
     dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("san blas") || catLower.includes("cachap") || catLower.includes("shaday") || catLower.includes("maiz") || catLower.includes("chicharron") || catLower.includes("q'delicias")) {
+  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("pastelito") || catLower.includes("san blas") || catLower.includes("cachap") || catLower.includes("shaday") || catLower.includes("maiz") || catLower.includes("chicharron") || catLower.includes("q'delicias") || catLower.includes("mexican") || catLower.includes("taco") || catLower.includes("fonda") || catLower.includes("tequila")) {
     mainDishImg = heroArepaCriollo;
     secondaryDishImg = dishParrilladaMixta;
     dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("smoke") || catLower.includes("gabo") || catLower.includes("brisket")) {
+  } else if (catLower.includes("smoke") || catLower.includes("gabo") || catLower.includes("brisket") || catLower.includes("ahumado")) {
     mainDishImg = heroSmokeBbq;
     secondaryDishImg = dishPicanhaChurrasco;
     dessertImg = dishQuesilloVenezolano;
@@ -3842,19 +3875,19 @@ export function createBusinessFromGmbData(data: {
     mainDishImg = heroSopaSancocho;
     secondaryDishImg = dishParrilladaMixta;
     dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("chino") || catLower.includes("canton") || catLower.includes("lila su") || catLower.includes("garden") || catLower.includes("imperial") || catLower.includes("yin") || catLower.includes("wei") || catLower.includes("beijing")) {
+  } else if (catLower.includes("chino") || catLower.includes("china") || catLower.includes("canton") || catLower.includes("wok") || catLower.includes("panda") || catLower.includes("lila su") || catLower.includes("garden") || catLower.includes("imperial") || catLower.includes("yin") || catLower.includes("wei") || catLower.includes("beijing")) {
     mainDishImg = heroChineseWok;
     secondaryDishImg = dishRisottoPorcini;
     dessertImg = dishCannoliSiciliani;
-  } else if (catLower.includes("churro") || catLower.includes("sweet") || catLower.includes("cake") || catLower.includes("delike") || catLower.includes("antojo") || catLower.includes("dolce") || catLower.includes("panader") || catLower.includes("pasteler") || catLower.includes("reposter") || catLower.includes("bakery") || catLower.includes("poncake") || catLower.includes("azucar") || catLower.includes("azúcar") || catLower.includes("helad") || catLower.includes("chocolat") || catLower.includes("cookie") || catLower.includes("malteada") || catLower.includes("frappe") || catLower.includes("frappé")) {
+  } else if (catLower.includes("churro") || catLower.includes("sweet") || catLower.includes("cake") || catLower.includes("delike") || catLower.includes("antojo") || catLower.includes("dolce") || catLower.includes("panader") || catLower.includes("pasteler") || catLower.includes("reposter") || catLower.includes("bakery") || catLower.includes("poncake") || catLower.includes("azucar") || catLower.includes("azúcar") || catLower.includes("helad") || catLower.includes("congelado") || catLower.includes("palet") || catLower.includes("yogurt") || catLower.includes("chocolat") || catLower.includes("cookie") || catLower.includes("gallet") || catLower.includes("malteada") || catLower.includes("frappe") || catLower.includes("frappé")) {
     mainDishImg = heroChurrosDessert;
     secondaryDishImg = tuttoTiramisu;
     dessertImg = dishCannoliSiciliani;
-  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("street") || catLower.includes("buguer") || catLower.includes("burger") || catLower.includes("burguer") || catLower.includes("geo") || catLower.includes("glotones") || catLower.includes("compi") || catLower.includes("samy") || catLower.includes("prado") || catLower.includes("perro") || catLower.includes("hot dog") || catLower.includes("cachorro") || catLower.includes("comelona") || catLower.includes("dugout")) {
+  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("street") || catLower.includes("hamburguesa") || catLower.includes("buguer") || catLower.includes("burger") || catLower.includes("burguer") || catLower.includes("geo") || catLower.includes("glotones") || catLower.includes("compi") || catLower.includes("samy") || catLower.includes("prado") || catLower.includes("perro") || catLower.includes("perrito") || catLower.includes("hot dog") || catLower.includes("hotdog") || catLower.includes("cachorro") || catLower.includes("comelona") || catLower.includes("dugout")) {
     mainDishImg = heroBurgerStreet;
     secondaryDishImg = dishParrilladaMixta;
     dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("arabe") || catLower.includes("liban") || catLower.includes("arabito") || catLower.includes("shawarma") || catLower.includes("shanklish") || catLower.includes("al-wadi")) {
+  } else if (catLower.includes("arabe") || catLower.includes("liban") || catLower.includes("arabito") || catLower.includes("shawarma") || catLower.includes("chawarma") || catLower.includes("shanklish") || catLower.includes("al-wadi")) {
     mainDishImg = dishShawarmaPlatter;
     secondaryDishImg = dishShanklishMezze;
     dessertImg = baklavaImg;
@@ -3872,27 +3905,27 @@ export function createBusinessFromGmbData(data: {
     heroBannerImg = heroSushiNikkei;
   } else if (catLower.includes("paella") || catLower.includes("marisco") || catLower.includes("pescad") || catLower.includes("galicia") || catLower.includes("rias") || catLower.includes("galeon") || catLower.includes("puertomar") || catLower.includes("amkelmar") || catLower.includes("nautilus") || catLower.includes("faro") || catLower.includes("freiduria") || catLower.includes("freiduría")) {
     heroBannerImg = heroSpaPaella;
-  } else if (catLower.includes("pollo") || catLower.includes("chicken") || catLower.includes("palacio del pollo")) {
+  } else if (catLower.includes("pollo") || catLower.includes("chicken") || catLower.includes("broaster") || catLower.includes("asobroste") || catLower.includes("alitas") || catLower.includes("wings") || catLower.includes("poyo") || catLower.includes("palacio del pollo")) {
     heroBannerImg = heroPolloBrasas;
-  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("san blas") || catLower.includes("criollo") || catLower.includes("cachap") || catLower.includes("shaday") || catLower.includes("maiz") || catLower.includes("chicharron") || catLower.includes("q'delicias") || catLower.includes("paisa") || catLower.includes("portoncito")) {
+  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("pastelito") || catLower.includes("san blas") || catLower.includes("criollo") || catLower.includes("cachap") || catLower.includes("shaday") || catLower.includes("maiz") || catLower.includes("chicharron") || catLower.includes("q'delicias") || catLower.includes("paisa") || catLower.includes("portoncito") || catLower.includes("mexican") || catLower.includes("taco") || catLower.includes("fonda") || catLower.includes("tequila")) {
     heroBannerImg = heroArepaCriollo;
-  } else if (catLower.includes("smoke") || catLower.includes("gabo") || catLower.includes("brisket")) {
+  } else if (catLower.includes("smoke") || catLower.includes("gabo") || catLower.includes("brisket") || catLower.includes("ahumado")) {
     heroBannerImg = heroSmokeBbq;
-  } else if (catLower.includes("grill") || catLower.includes("parrilla") || catLower.includes("carbon") || catLower.includes("churrasc") || catLower.includes("rodizio") || catLower.includes("bunker") || catLower.includes("meson") || catLower.includes("rodeo") || catLower.includes("kamedu") || catLower.includes("farofa") || catLower.includes("brocheta") || catLower.includes("karne")) {
+  } else if (catLower.includes("grill") || catLower.includes("parrilla") || catLower.includes("steak") || catLower.includes("carne en vara") || catLower.includes("carbon") || catLower.includes("churrasc") || catLower.includes("rodizio") || catLower.includes("bunker") || catLower.includes("meson") || catLower.includes("rodeo") || catLower.includes("kamedu") || catLower.includes("farofa") || catLower.includes("brocheta") || catLower.includes("karne")) {
     heroBannerImg = heroFarofa;
-  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("street") || catLower.includes("buguer") || catLower.includes("burger") || catLower.includes("burguer") || catLower.includes("geo") || catLower.includes("glotones") || catLower.includes("compi") || catLower.includes("samy") || catLower.includes("prado") || catLower.includes("perro") || catLower.includes("hot dog") || catLower.includes("cachorro") || catLower.includes("comelona") || catLower.includes("dugout")) {
+  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("street") || catLower.includes("hamburguesa") || catLower.includes("buguer") || catLower.includes("burger") || catLower.includes("burguer") || catLower.includes("geo") || catLower.includes("glotones") || catLower.includes("compi") || catLower.includes("samy") || catLower.includes("prado") || catLower.includes("perro") || catLower.includes("perrito") || catLower.includes("hot dog") || catLower.includes("hotdog") || catLower.includes("cachorro") || catLower.includes("comelona") || catLower.includes("dugout")) {
     heroBannerImg = heroBurgerStreet;
-  } else if (catLower.includes("arabe") || catLower.includes("liban") || catLower.includes("arabito") || catLower.includes("shawarma") || catLower.includes("shanklish") || catLower.includes("beirut") || catLower.includes("san miguel") || catLower.includes("vagon") || catLower.includes("al-wadi")) {
+  } else if (catLower.includes("arabe") || catLower.includes("liban") || catLower.includes("arabito") || catLower.includes("shawarma") || catLower.includes("chawarma") || catLower.includes("shanklish") || catLower.includes("beirut") || catLower.includes("san miguel") || catLower.includes("vagon") || catLower.includes("al-wadi")) {
     heroBannerImg = heroShanklish;
-  } else if (catLower.includes("chino") || catLower.includes("canton") || catLower.includes("lila su") || catLower.includes("garden") || catLower.includes("imperial") || catLower.includes("yin") || catLower.includes("wei") || catLower.includes("beijing")) {
+  } else if (catLower.includes("chino") || catLower.includes("china") || catLower.includes("canton") || catLower.includes("wok") || catLower.includes("panda") || catLower.includes("lila su") || catLower.includes("garden") || catLower.includes("imperial") || catLower.includes("yin") || catLower.includes("wei") || catLower.includes("beijing")) {
     heroBannerImg = heroChineseWok;
   } else if (catLower.includes("sopa") || catLower.includes("hervido") || catLower.includes("sancocho") || catLower.includes("llanero") || catLower.includes("toldo") || catLower.includes("miguel") || catLower.includes("angelica") || catLower.includes("pola") || catLower.includes("don rafa") || catLower.includes("sandra") || catLower.includes("leña valenciana") || catLower.includes("arboleda") || catLower.includes("rincon") || catLower.includes("rincón")) {
     heroBannerImg = heroSopaSancocho;
-  } else if (catLower.includes("churro") || catLower.includes("sweet") || catLower.includes("cake") || catLower.includes("delike") || catLower.includes("antojo") || catLower.includes("dolce") || catLower.includes("panader") || catLower.includes("pasteler") || catLower.includes("reposter") || catLower.includes("bakery") || catLower.includes("poncake") || catLower.includes("azucar") || catLower.includes("azúcar") || catLower.includes("helad") || catLower.includes("chocolat") || catLower.includes("cookie") || catLower.includes("malteada") || catLower.includes("frappe") || catLower.includes("frappé")) {
+  } else if (catLower.includes("churro") || catLower.includes("sweet") || catLower.includes("cake") || catLower.includes("delike") || catLower.includes("antojo") || catLower.includes("dolce") || catLower.includes("panader") || catLower.includes("pasteler") || catLower.includes("reposter") || catLower.includes("bakery") || catLower.includes("poncake") || catLower.includes("azucar") || catLower.includes("azúcar") || catLower.includes("helad") || catLower.includes("congelado") || catLower.includes("palet") || catLower.includes("yogurt") || catLower.includes("chocolat") || catLower.includes("cookie") || catLower.includes("gallet") || catLower.includes("malteada") || catLower.includes("frappe") || catLower.includes("frappé")) {
     heroBannerImg = heroChurrosDessert;
-  } else if (catLower.includes("ble") || catLower.includes("blé") || catLower.includes("cafe") || catLower.includes("café") || catLower.includes("coffee") || catLower.includes("bistro") || catLower.includes("galeno") || catLower.includes("anella") || catLower.includes("boceto") || catLower.includes("lunch") || catLower.includes("quiznos") || catLower.includes("boca") || catLower.includes("deli")) {
+  } else if (catLower.includes("ble") || catLower.includes("blé") || catLower.includes("cafe") || catLower.includes("café") || catLower.includes("coffee") || catLower.includes("bistro") || catLower.includes("wrap") || catLower.includes("galeno") || catLower.includes("anella") || catLower.includes("boceto") || catLower.includes("lunch") || catLower.includes("quiznos") || catLower.includes("boca") || catLower.includes("deli")) {
     heroBannerImg = tuttoTiramisu;
-  } else if (catLower.includes("toneles") || catLower.includes("cuevas") || catLower.includes("tasca") || catLower.includes("royal city") || catLower.includes("balcon") || catLower.includes("birra") || catLower.includes("bombonera") || catLower.includes("chaguaramos") || catLower.includes("bella estrella") || catLower.includes("beverly") || catLower.includes("rancho nuevo")) {
+  } else if (catLower.includes("toneles") || catLower.includes("cuevas") || catLower.includes("tasca") || catLower.includes("gastrobar") || catLower.includes("licobar") || catLower.includes("beach bar") || catLower.includes("beach club") || catLower.includes("cervecer") || catLower.includes("tapas") || catLower.includes("royal city") || catLower.includes("balcon") || catLower.includes("birra") || catLower.includes("bombonera") || catLower.includes("chaguaramos") || catLower.includes("bella estrella") || catLower.includes("beverly") || catLower.includes("rancho nuevo")) {
     heroBannerImg = heroSpaPaella;
   }
 
@@ -4061,7 +4094,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("pollo")) {
+  } else if (catLower.includes("pollo") || catLower.includes("chicken") || catLower.includes("broaster") || catLower.includes("asobroste") || catLower.includes("alitas") || catLower.includes("wings") || catLower.includes("poyo")) {
     heroHeadline = `El Auténtico Pollo en Brasas al Carbón en ${name}`;
     heroSubtitle = `Pollo marinado con hierbas frescas y sazón tradicional, asado lentamente sobre brasas de carbón vegetal hasta lograr piel dorada y carne jugosa.`;
     features = ["Carbón Vegetal Seleccionado", "Guasacaca Artesanal Diaria", "Hallaquitas Calientes", "Combos Familiares Económicos"];
@@ -4326,7 +4359,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("garage")) {
+  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("garage") || catLower.includes("hamburguesa") || catLower.includes("burger") || catLower.includes("burguer") || catLower.includes("street") || catLower.includes("hot dog") || catLower.includes("hotdog")) {
     heroHeadline = `Hamburguesas Smash, Pepitos Gratinados & Street Food en ${name}`;
     heroSubtitle = `Carnes jugosas a la plancha, quesos fundidos en cascada, tocineta crujiente, papas cargadas y pepitos gigantes con las salsas de la casa.`;
     features = ["Carne 100% Res Molida al Día", "Pan Brioche de Papa Suave", "Gratinado de Quesos Fundidos", "Salsas Especiales de la Casa"];
@@ -4379,7 +4412,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("toneles") || catLower.includes("cuevas") || catLower.includes("tasca") || catLower.includes("royal city")) {
+  } else if (catLower.includes("toneles") || catLower.includes("cuevas") || catLower.includes("tasca") || catLower.includes("gastrobar") || catLower.includes("cervecer") || catLower.includes("tapas") || catLower.includes("royal city")) {
     heroHeadline = `Tasca Española Clásica, Tapeo de Altura & Vinos en ${name}`;
     heroSubtitle = `Jamón ibérico curado, raciones calientes para compartir, tortillas españolas jugosas, ambiente bohemio tradicional y cervezas heladas.`;
     features = ["Jamón Serrano Cortado al Momento", "Tapas Ibéricas Tradicionales", "Cava de Vinos Seleccionada", "Ambiente de Tasca Bohemio"];
@@ -4432,7 +4465,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("arabe") || catLower.includes("arabito") || catLower.includes("libanes") || catLower.includes("vagon") || catLower.includes("shanklish")) {
+  } else if (catLower.includes("arabe") || catLower.includes("arabito") || catLower.includes("libanes") || catLower.includes("shawarma") || catLower.includes("chawarma") || catLower.includes("vagon") || catLower.includes("shanklish")) {
     heroHeadline = `Auténtica Gastronomía Libanesa & Especialidades Árabes en ${name}`;
     heroSubtitle = `Shawarmas al spiedo vertical sazonados con especias de oriente, kibbeh crocante relleno de piñones, hummus sedoso y pan pita al horno.`;
     features = ["Spiedo Vertical Tradicional", "Recetas Familiares de Medio Oriente", "Tahini Puro de Sésamo", "Pan Pita Inflado al Momento"];
@@ -4485,7 +4518,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("grill") || catLower.includes("parrilla") || catLower.includes("carbon") || catLower.includes("bunker") || catLower.includes("fogon") || catLower.includes("churrasc")) {
+  } else if (catLower.includes("grill") || catLower.includes("parrilla") || catLower.includes("steak") || catLower.includes("carne en vara") || catLower.includes("brasas") || catLower.includes("carbon") || catLower.includes("bunker") || catLower.includes("fogon") || catLower.includes("churrasc")) {
     heroHeadline = `Cortes Prime Madurados & Asados a las Brasas en ${name}`;
     heroSubtitle = `Punta trasera tierna sellada al carbón con sal marina gruesa, solomo de cuerito, chorizos ahumados artesanalmente y yuca suave con guasacaca.`;
     features = ["Cortes Prime Madurados", "Leña de Quebracho y Carbón Noble", "Guasacaca Casera con Aguacate", "Parrillas para Compartir"];
@@ -4538,7 +4571,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("san blas") || catLower.includes("criollos")) {
+  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("pastelito") || catLower.includes("san blas") || catLower.includes("criollos")) {
     heroHeadline = `Arepas al Budare, Empanadas Crujientes & Desayunos Criollos en ${name}`;
     heroSubtitle = `Arepas calientes resueltas con masa fresca, reina pepiada con aguacate cremoso, carne mechada jugosa, queso amarillo y empanadas doradas al momento.`;
     features = ["Masa 100% Maíz al Momento", "Rellenos Resueltos de Primera", "Salsas de Ajo y Guasacaca", "Desayunos y Cenas Criollas"];
@@ -4591,7 +4624,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("smoke") || catLower.includes("gabo") || catLower.includes("brisket")) {
+  } else if (catLower.includes("smoke") || catLower.includes("gabo") || catLower.includes("brisket") || catLower.includes("ahumado")) {
     heroHeadline = `Auténtico Smokehouse & Carnes Ahumadas al Quebracho en ${name}`;
     heroSubtitle = `Brisket de res ahumado por 12 horas a baja temperatura, costillas de cerdo tiernas bañadas en salsa BBQ artesanal y pulled pork en pan brioche suave.`;
     features = ["Ahumado Lento con Leña de Quebracho", "Cortes Prime Seleccionados", "Salsas BBQ de la Casa", "Cervezas Frías y Artesanales"];
@@ -4750,7 +4783,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("chino") || catLower.includes("lila su") || catLower.includes("canton")) {
+  } else if (catLower.includes("chino") || catLower.includes("china") || catLower.includes("wok") || catLower.includes("panda") || catLower.includes("lila su") || catLower.includes("canton")) {
     heroHeadline = `Gastronomía China Cantonesa Tradicional & Especialidades Wok en ${name}`;
     heroSubtitle = `Arroz frito especial al fuego vivo del wok, costillitas sal y pimienta crocantes, lumpias doradas y pollo agridulce con piña.`;
     features = ["Fuego Vivo de Wok Tradicional", "Ingredientes y Especias de Cantón", "Porciones Familiares Abundantes", "Delivery Rápido por WhatsApp"];
@@ -4855,7 +4888,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("helad") || catLower.includes("gelat") || catLower.includes("amorino") || catLower.includes("bacci") || catLower.includes("cream") || catLower.includes("malteada") || catLower.includes("frappe") || catLower.includes("frappé")) {
+  } else if (catLower.includes("helad") || catLower.includes("congelado") || catLower.includes("palet") || catLower.includes("yogurt") || catLower.includes("gelat") || catLower.includes("amorino") || catLower.includes("bacci") || catLower.includes("cream") || catLower.includes("malteada") || catLower.includes("frappe") || catLower.includes("frappé")) {
     heroHeadline = `Heladería Artesanal, Gelatos & Malteadas en ${name}`;
     heroSubtitle = `Cremosos helados artesanales elaborados diariamente, barquillas crocantes recién hechas, frappés de fruta natural y malteadas espesas.`;
     features = ["Helados Cremosos del Día", "Frutas Naturales Seleccionadas", "Waffles & Barquillas Frescas", "Delivery en Empaque Térmico"];
@@ -4907,7 +4940,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("panader") || catLower.includes("pasteler") || catLower.includes("reposter") || catLower.includes("bakery") || catLower.includes("poncake") || catLower.includes("cake") || catLower.includes("azucar") || catLower.includes("azúcar") || catLower.includes("dolce") || catLower.includes("cookie") || catLower.includes("chip roca") || catLower.includes("postre") || catLower.includes("merendero")) {
+  } else if (catLower.includes("panader") || catLower.includes("pasteler") || catLower.includes("reposter") || catLower.includes("bakery") || catLower.includes("poncake") || catLower.includes("cake") || catLower.includes("azucar") || catLower.includes("azúcar") || catLower.includes("dolce") || catLower.includes("cookie") || catLower.includes("gallet") || catLower.includes("chip roca") || catLower.includes("postre") || catLower.includes("merendero")) {
     heroHeadline = `Panadería Artesanal, Pastelería Fina & Tortas de Autor en ${name}`;
     heroSubtitle = `Pan recién salido del horno cada mañana, cachitos hojaldrados, tortas húmedas por encargo, galletas gourmet y café recién colado.`;
     features = ["Horneado Fresco Todo el Día", "Tortas Personalizadas por Encargo", "Ingredientes de Primera Calidad", "Pedidos Express por WhatsApp"];
@@ -5012,7 +5045,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("cafe") || catLower.includes("café") || catLower.includes("coffee") || catLower.includes("bistro") || catLower.includes("lunch") || catLower.includes("quiznos") || catLower.includes("boca")) {
+  } else if (catLower.includes("cafe") || catLower.includes("café") || catLower.includes("coffee") || catLower.includes("bistro") || catLower.includes("wrap") || catLower.includes("lunch") || catLower.includes("quiznos") || catLower.includes("boca")) {
     heroHeadline = `Café de Especialidad, Lunchería & Sándwiches de Autor en ${name}`;
     heroSubtitle = `Desayunos recién preparados, sándwiches tostados al horno con quesos fundidos, wraps frescos, sopas del día y espresso de granos seleccionados.`;
     features = ["Café Venezolano de Altura", "Sándwiches Tostados al Momento", "Desayunos y Almuerzos Rápidos", "Delivery & Pickup Inmediato"];
@@ -5113,6 +5146,59 @@ export function createBusinessFromGmbData(data: {
         price: 2.5,
         category: "bebidas",
         image: cervezaPolarImg,
+        isChefRecommendation: false,
+      },
+    ];
+  } else if (catLower.includes("mexican") || catLower.includes("taco") || catLower.includes("tequila") || catLower.includes("fonda") || catLower.includes("frida")) {
+    heroHeadline = `Auténtica Cocina Mexicana, Tacos & Antojitos en ${name}`;
+    heroSubtitle = `Tacos al pastor y de birria recién salidos del comal, quesadillas gratinadas, guacamole fresco preparado al momento y coctelería agave.`;
+    features = ["Tortillas Artesanales al Comal", "Salsas Tatemadas de la Casa", "Guacamole Fresco del Día", "Margaritas & Antojitos"];
+    offeringsList = [
+      {
+        id: `off-${slug}-1`,
+        name: "Trío de Tacos al Pastor & Birria con Consomé",
+        description: "Tres tacos en tortilla suave con carne marinada en achiote, piña asada, cilantro, cebolla morada, limón y consomé tibio",
+        price: 10.5,
+        category: "cocina",
+        image: dishParrilladaMixta,
+        isChefRecommendation: true,
+        pairsWellWith: [`off-${slug}-4`, `off-${slug}-5`],
+      },
+      {
+        id: `off-${slug}-2`,
+        name: "Nachos Supremos Gratinados con Chilli & Guacamole",
+        description: "Totopos crujientes de maíz cubiertos con queso fundido, carne sazonada, frijoles refritos, pico de gallo, jalapeños y guacamole fresco",
+        price: 12.0,
+        category: "cocina",
+        image: dishPuntaTrasera,
+        isChefRecommendation: true,
+        pairsWellWith: [`off-${slug}-5`],
+      },
+      {
+        id: `off-${slug}-3`,
+        name: "Quesadillas Sincronizadas de Pollo Chipotle",
+        description: "Tortillas de trigo doradas al comal rellenas de queso mozzarella fundido, pollo desmechado en salsa chipotle y crema agria",
+        price: 9.0,
+        category: "cocina",
+        image: dishShawarmaPlatter,
+        isChefRecommendation: false,
+      },
+      {
+        id: `off-${slug}-4`,
+        name: "Churros Tradicionales con Cajeta y Canela",
+        description: "Crujientes por fuera y suaves por dentro, servidos con dulce de leche cajeta y chocolate tibio",
+        price: 4.5,
+        category: "postres",
+        image: dishCannoliSiciliani,
+        isChefRecommendation: true,
+      },
+      {
+        id: `off-${slug}-5`,
+        name: "Margarita Clásica de Limón / Agua Fresca de Jamaica",
+        description: "Preparada al momento con cítricos frescos, borde escarchado con sal y abundante hielo",
+        price: 4.5,
+        category: "bebidas",
+        image: cervezaSoleraImg,
         isChefRecommendation: false,
       },
     ];
@@ -5248,7 +5334,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 3 semanas",
       },
     ];
-  } else if (catLower.includes("pollo")) {
+  } else if (catLower.includes("pollo") || catLower.includes("chicken") || catLower.includes("alitas") || catLower.includes("wings") || catLower.includes("poyo")) {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5343,7 +5429,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 1 semana",
       },
     ];
-  } else if (catLower.includes("grill") || catLower.includes("parrilla") || catLower.includes("carbon") || catLower.includes("bunker") || catLower.includes("fogon") || catLower.includes("churrasc") || catLower.includes("meson") || catLower.includes("rodeo")) {
+  } else if (catLower.includes("grill") || catLower.includes("parrilla") || catLower.includes("steak") || catLower.includes("carne en vara") || catLower.includes("brasas") || catLower.includes("carbon") || catLower.includes("bunker") || catLower.includes("fogon") || catLower.includes("churrasc") || catLower.includes("meson") || catLower.includes("rodeo")) {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5362,7 +5448,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 2 semanas",
       },
     ];
-  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("garage") || catLower.includes("buguer")) {
+  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("garage") || catLower.includes("buguer") || catLower.includes("burger") || catLower.includes("burguer") || catLower.includes("hamburguesa") || catLower.includes("street") || catLower.includes("hot dog") || catLower.includes("hotdog")) {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5381,7 +5467,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 1 semana",
       },
     ];
-  } else if (catLower.includes("arabe") || catLower.includes("libanes") || catLower.includes("shawarma") || catLower.includes("beirut")) {
+  } else if (catLower.includes("arabe") || catLower.includes("libanes") || catLower.includes("shawarma") || catLower.includes("chawarma") || catLower.includes("beirut")) {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5400,7 +5486,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 1 semana",
       },
     ];
-  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("san blas") || catLower.includes("criollos")) {
+  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("pastelito") || catLower.includes("san blas") || catLower.includes("criollos")) {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5476,7 +5562,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 5 días",
       },
     ];
-  } else if (catLower.includes("chino") || catLower.includes("lila su") || catLower.includes("canton")) {
+  } else if (catLower.includes("chino") || catLower.includes("china") || catLower.includes("wok") || catLower.includes("lila su") || catLower.includes("canton")) {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5495,7 +5581,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 2 semanas",
       },
     ];
-  } else if (catLower.includes("toneles") || catLower.includes("chaguaramos") || catLower.includes("bella estrella") || catLower.includes("beverly") || catLower.includes("rancho nuevo") || catLower.includes("tasca")) {
+  } else if (catLower.includes("toneles") || catLower.includes("chaguaramos") || catLower.includes("bella estrella") || catLower.includes("beverly") || catLower.includes("rancho nuevo") || catLower.includes("tasca") || catLower.includes("gastrobar") || catLower.includes("cervecer") || catLower.includes("tapas")) {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5512,6 +5598,25 @@ export function createBusinessFromGmbData(data: {
         isLocalGuide: false,
         text: "Tradición y buena música. Las tapas ibéricas, los champiñones al ajillo y la atención cordial del personal hacen que siempre queramos regresar.",
         relativeTime: "Hace 2 semanas",
+      },
+    ];
+  } else if (catLower.includes("mexican") || catLower.includes("taco") || catLower.includes("tequila") || catLower.includes("fonda") || catLower.includes("frida")) {
+    generatedReviews = [
+      {
+        id: `rev-${slug}-1`,
+        author: "Rodrigo Salinas",
+        rating: 5,
+        isLocalGuide: true,
+        text: "Los tacos al pastor con piña asada y las salsas tatemadas tienen el punto picante perfecto. El guacamole llega fresquísimo y las margaritas son de primera.",
+        relativeTime: "Hace 3 días",
+      },
+      {
+        id: `rev-${slug}-2`,
+        author: "Andrea Valbuena",
+        rating: 5,
+        isLocalGuide: false,
+        text: "Excelente sabor mexicano auténtico. Los nachos supremos alcanzan súper bien para compartir y la atención por WhatsApp fue rapidísima.",
+        relativeTime: "Hace 1 semana",
       },
     ];
   } else {
@@ -5554,7 +5659,12 @@ export function createBusinessFromGmbData(data: {
     phone: normalizedPhone,
     displayPhone: formattedDisplayPhone,
     email: cleanEmail,
-    address: data.address || (detectedCity.includes("Valencia") ? "El Viñedo / San José de Tarbes" : "Sector Principal"),
+    address:
+      data.address !== undefined
+        ? data.address
+        : detectedCity.includes("Valencia")
+          ? "El Viñedo / San José de Tarbes"
+          : "Sector Principal",
     city: detectedCity,
     hours: data.hours || "Lunes a Domingo: 11:00 AM - 9:30 PM",
     mapEmbedUrl,

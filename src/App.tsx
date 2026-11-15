@@ -1,33 +1,58 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/context/CartContext";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import { BusinessProvider } from "@/context/BusinessContext";
-import { DemoSwitcher } from "@/components/DemoSwitcher";
 import BottomNav from "@/components/BottomNav";
 import TopNav from "@/components/TopNav";
 import WhatsAppBubble from "@/components/WhatsAppBubble";
 import ScrollToTop from "@/components/ScrollToTop";
 import PullToRefresh from "@/components/PullToRefresh";
+import WelcomeTourModal from "@/components/WelcomeTourModal";
+import { applyStoredHeadingFont } from "@/lib/adminConfig";
 
 const HomePage = lazy(() => import("@/pages/HomePage"));
 const MenuCategoryPage = lazy(() => import("@/pages/MenuCategoryPage"));
 const ProductPage = lazy(() => import("@/pages/ProductPage"));
 const CartPage = lazy(() => import("@/pages/CartPage"));
 const EventsPage = lazy(() => import("@/pages/EventsPage"));
+const AdminPage = lazy(() => import("@/pages/AdminPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const queryClient = new QueryClient();
 
 const AppContent = () => {
+  const location = useLocation();
+  const isAdminRoute = location.pathname === "/admin" || location.pathname.startsWith("/admin/");
+
+  useEffect(() => {
+    applyStoredHeadingFont();
+  }, []);
+
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center bg-[#F6F4EF]">
+            <div className="w-8 h-8 border-2 border-[#3E4528]/25 border-t-[#3E4528] rounded-full animate-spin" />
+          </div>
+        }
+      >
+        <Routes>
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/admin/*" element={<AdminPage />} />
+        </Routes>
+      </Suspense>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#3D3025]">
-      {/* Top Client Demo Switcher Toolbar */}
-      <DemoSwitcher />
+      <WelcomeTourModal />
 
       <div className="max-w-lg md:max-w-2xl lg:max-w-4xl mx-auto relative min-h-screen bg-[#F6F4EF] text-[#1F1D1A] shadow-[0_24px_80px_rgba(0,0,0,0.45)] overflow-x-clip">
         <ScrollToTop />

@@ -1,5 +1,5 @@
 import type { BusinessProfile } from "@/types/business";
-import { menuItems } from "@/data/menuData";
+import { menuItems, heroBg } from "@/data/menuData";
 import logoAlJanna from "@/assets/logo.png";
 
 // Generated high-fidelity hero & dish assets
@@ -3524,6 +3524,7 @@ export const ALJ_ANNA_PROFILE: BusinessProfile = {
   name: "Al Janna Sweet",
   shortName: "Al Janna",
   logoImage: logoAlJanna,
+  heroImage: heroBg,
   gmbUrl: "https://www.google.com/maps/place/Al+Janna+Sweet/@8.2974,-62.7214,17z",
   category: "Dulces Árabes & Pastelería Fina",
   specialtyTagline: "Auténtica Tradición en Dulces Árabes y Especialidades Orientales",
@@ -3689,20 +3690,30 @@ export function createBusinessFromGmbData(data: {
     }
     if (!detectedCity) {
       const lowerContext = `${data.url} ${data.address || ""}`.toLowerCase();
-      if (lowerContext.includes("maracay") || lowerContext.includes("el limón") || lowerContext.includes("el limon") || lowerContext.includes("aragua")) {
+      if (lowerContext.includes("maracay") || lowerContext.includes("el limón") || lowerContext.includes("el limon") || lowerContext.includes("turmero") || lowerContext.includes("cagua") || lowerContext.includes("la victoria") || lowerContext.includes("colonia tovar") || lowerContext.includes("aragua")) {
         detectedCity = "Maracay, Estado Aragua, Venezuela";
-      } else if (lowerContext.includes("barquisimeto") || lowerContext.includes("cabudare") || lowerContext.includes("lara")) {
+      } else if (lowerContext.includes("barquisimeto") || lowerContext.includes("cabudare") || lowerContext.includes("carora") || lowerContext.includes("quíbor") || lowerContext.includes("quibor") || lowerContext.includes("el tocuyo") || lowerContext.includes("lara")) {
         detectedCity = "Barquisimeto, Estado Lara, Venezuela";
-      } else if (lowerContext.includes("el tigre") || lowerContext.includes("guanipa") || lowerContext.includes("anzoátegui") || lowerContext.includes("anzoategui")) {
-        detectedCity = "El Tigre, Estado Anzoátegui, Venezuela";
+      } else if (lowerContext.includes("lechería") || lowerContext.includes("lecheria") || lowerContext.includes("puerto la cruz") || lowerContext.includes("barcelona") || lowerContext.includes("anaco") || lowerContext.includes("el tigre") || lowerContext.includes("guanipa") || lowerContext.includes("anzoátegui") || lowerContext.includes("anzoategui")) {
+        detectedCity = lowerContext.includes("lecher") ? "Lechería, Estado Anzoátegui, Venezuela" : "El Tigre, Estado Anzoátegui, Venezuela";
       } else if (lowerContext.includes("maturín") || lowerContext.includes("maturin") || lowerContext.includes("monagas")) {
         detectedCity = "Maturín, Estado Monagas, Venezuela";
-      } else if (lowerContext.includes("valencia") || lowerContext.includes("naguanagua") || lowerContext.includes("carabobo")) {
+      } else if (lowerContext.includes("valencia") || lowerContext.includes("naguanagua") || lowerContext.includes("san diego") || lowerContext.includes("guacara") || lowerContext.includes("puerto cabello") || lowerContext.includes("carabobo")) {
         detectedCity = "Valencia, Estado Carabobo, Venezuela";
-      } else if (lowerContext.includes("caracas") || lowerContext.includes("distrito capital") || lowerContext.includes("galipán") || lowerContext.includes("galipan") || lowerContext.includes("chacao") || lowerContext.includes("baruta")) {
+      } else if (lowerContext.includes("caracas") || lowerContext.includes("distrito capital") || lowerContext.includes("galipán") || lowerContext.includes("galipan") || lowerContext.includes("chacao") || lowerContext.includes("baruta") || lowerContext.includes("el hatillo") || lowerContext.includes("las mercedes")) {
         detectedCity = "Caracas, Distrito Capital, Venezuela";
-      } else if (lowerContext.includes("maracaibo") || lowerContext.includes("zulia")) {
+      } else if (lowerContext.includes("maracaibo") || lowerContext.includes("cabimas") || lowerContext.includes("ciudad ojeda") || lowerContext.includes("machiques") || lowerContext.includes("zulia")) {
         detectedCity = "Maracaibo, Estado Zulia, Venezuela";
+      } else if (lowerContext.includes("táchira") || lowerContext.includes("tachira") || lowerContext.includes("san cristóbal") || lowerContext.includes("san cristobal") || lowerContext.includes("táriba") || lowerContext.includes("tariba") || lowerContext.includes("peribeca") || lowerContext.includes("rubio") || lowerContext.includes("la grita")) {
+        detectedCity = "San Cristóbal, Estado Táchira, Venezuela";
+      } else if (lowerContext.includes("falcón") || lowerContext.includes("falcon") || lowerContext.includes("punto fijo") || lowerContext.includes("coro") || lowerContext.includes("tucacas") || lowerContext.includes("chichiriviche")) {
+        detectedCity = "Punto Fijo, Estado Falcón, Venezuela";
+      } else if (lowerContext.includes("cumaná") || lowerContext.includes("cumana") || lowerContext.includes("carúpano") || lowerContext.includes("carupano") || lowerContext.includes("sucre")) {
+        detectedCity = "Cumaná, Estado Sucre, Venezuela";
+      } else if (lowerContext.includes("puerto ayacucho") || lowerContext.includes("amazonas")) {
+        detectedCity = "Puerto Ayacucho, Estado Amazonas, Venezuela";
+      } else if (lowerContext.includes("tucupita") || lowerContext.includes("delta amacuro")) {
+        detectedCity = "Tucupita, Estado Delta Amacuro, Venezuela";
       } else if (lowerContext.includes("trujillo") || lowerContext.includes("valera")) {
         detectedCity = "Valera, Estado Trujillo, Venezuela";
       } else if (lowerContext.includes("guárico") || lowerContext.includes("guarico") || lowerContext.includes("san juan de los morros") || lowerContext.includes("calabozo")) {
@@ -3727,108 +3738,415 @@ export function createBusinessFromGmbData(data: {
         lowerContext.includes("villa bruzual")
       ) {
         detectedCity = "Acarigua, Estado Portuguesa, Venezuela";
-      } else if (lowerContext.includes("san antonio") || lowerContext.includes("miranda")) {
-        detectedCity = "San Antonio de Los Altos, Estado Miranda, Venezuela";
+      } else if (lowerContext.includes("los teques") || lowerContext.includes("san antonio") || lowerContext.includes("charallave") || lowerContext.includes("guarenas") || lowerContext.includes("guatire") || lowerContext.includes("miranda")) {
+        detectedCity = "Los Teques, Estado Miranda, Venezuela";
+      } else if (lowerContext.includes("bolívar") || lowerContext.includes("bolivar") || lowerContext.includes("ciudad guayana") || lowerContext.includes("upata")) {
+        detectedCity = "Puerto Ordaz, Estado Bolívar, Venezuela";
       } else {
         detectedCity = "Venezuela";
       }
     }
   }
 
-  // Detect category intelligently from name + email clues if generic
-  let cleanCategory = data.category?.trim();
-  let cleanSpecialty = data.specialty?.trim();
-  const lowerName = `${name} ${data.email || ""}`.toLowerCase();
+  type BusinessArchetype =
+    | "sushi"
+    | "chinese"
+    | "arabic"
+    | "pizza"
+    | "paella"
+    | "pollo"
+    | "cachapa"
+    | "arepa"
+    | "smokehouse"
+    | "churrasco"
+    | "grill"
+    | "mexican"
+    | "perros"
+    | "burger"
+    | "paisa"
+    | "soup"
+    | "boulangerie"
+    | "chocolate"
+    | "icecream"
+    | "bakery"
+    | "churros"
+    | "bodegon"
+    | "cafe"
+    | "buffet"
+    | "tasca"
+    | "cevicheria"
+    | "criollo"
+    | "generic";
 
-  if (!cleanCategory) {
-    if (lowerName.includes("sushi") || lowerName.includes("ramen") || lowerName.includes("poke") || lowerName.includes("cebich") || lowerName.includes("ceviche") || lowerName.includes("tokio") || lowerName.includes("bonsai") || lowerName.includes("fusion") || lowerName.includes("nikkei") || lowerName.includes("kai") || lowerName.includes("origami")) {
-      cleanCategory = "Sushi Bar, Ceviches & Gastronomía Nikkei";
-      cleanSpecialty = cleanSpecialty || "Poke Bowls Hawaianos, Rolls Especiales, Ceviche Clásico y Gyozas";
-    } else if (lowerName.includes("paella") || lowerName.includes("galicia") || lowerName.includes("rias") || lowerName.includes("galeon") || lowerName.includes("marisco") || lowerName.includes("pescado") || lowerName.includes("puertomar") || lowerName.includes("amkelmar") || lowerName.includes("puerto") || lowerName.includes("faro de la costa") || lowerName.includes("freiduria") || lowerName.includes("freiduría")) {
-      cleanCategory = "Cocina Española, Freiduría & Frutos del Mar";
-      cleanSpecialty = cleanSpecialty || "Auténtica Paella a la Leña, Pescados Frescos, Rabas Crujientes y Mariscos";
-    } else if (lowerName.includes("pollo") || lowerName.includes("chicken") || lowerName.includes("palacio del pollo")) {
-      cleanCategory = "Pollo a las Brasas, Crispy Chicken & Parrillas Familiares";
-      cleanSpecialty = cleanSpecialty || "Pollo al Carbón Jugoso, Crispy Chicken, Hallaquitas, Guasacaca y Ensalada";
-    } else if (lowerName.includes("cachap") || lowerName.includes("shaday") || lowerName.includes("maiz") || lowerName.includes("chicharron") || lowerName.includes("q'delicias") || lowerName.includes("caney")) {
-      cleanCategory = "Cachapería Tradicional, Carnes en Vara & Sazón Criolla";
-      cleanSpecialty = cleanSpecialty || "Cachapas de Maíz Tierno con Doble Queso de Mano, Carne en Vara y Cochino Frito";
-    } else if (lowerName.includes("arepa") || lowerName.includes("tito") || lowerName.includes("empanada") || lowerName.includes("san blas") || lowerName.includes("criollos") || lowerName.includes("gustazo") || lowerName.includes("realeza")) {
-      cleanCategory = "Arepera Tradicional, Empanadas & Cocina Criolla";
-      cleanSpecialty = cleanSpecialty || "Arepas Resueltas al Budare, Empanadas Crujientes, Pasapalos y Platos Criollos";
-    } else if (lowerName.includes("smoke") || lowerName.includes("gabo") || lowerName.includes("brisket")) {
-      cleanCategory = "Smokehouse, Brisket Ahumado & BBQ Artesanal";
-      cleanSpecialty = cleanSpecialty || "Brisket Ahumado al Quebracho por 12 Horas, Costillas BBQ y Pulled Pork";
-    } else if (lowerName.includes("chocolat") || lowerName.includes("sarrapia")) {
-      cleanCategory = "Chocolatería Artesanal Bean-to-Bar & Bombones de Cacao";
-      cleanSpecialty = cleanSpecialty || "Bombones Rellenos de Cacao Venezolano, Tabletas Finas y Marquesas";
-    } else if (lowerName.includes("helad") || lowerName.includes("gelat") || lowerName.includes("amorino") || lowerName.includes("bacci") || lowerName.includes("cream") || lowerName.includes("malteada") || lowerName.includes("frappe") || lowerName.includes("frappé")) {
-      cleanCategory = "Heladería Artesanal, Gelato, Frappés & Malteadas";
-      cleanSpecialty = cleanSpecialty || "Helados Artesanales Cremosos, Malteadas Espesas, Waffles y Frappés de Fruta";
-    } else if (lowerName.includes("panader") || lowerName.includes("pasteler") || lowerName.includes("reposter") || lowerName.includes("bakery") || lowerName.includes("poncake") || lowerName.includes("cake") || lowerName.includes("azucar") || lowerName.includes("azúcar") || lowerName.includes("dolce") || lowerName.includes("cookie") || lowerName.includes("chip roca") || lowerName.includes("postre") || lowerName.includes("merendero")) {
-      cleanCategory = "Panadería Artesanal, Pastelería Fina & Repostería Creativa";
-      cleanSpecialty = cleanSpecialty || "Tortas de Autor, Cachitos, Pan Recién Horneado, Galletas y Café de Especialidad";
-    } else if (lowerName.includes("churro") || lowerName.includes("sweet") || lowerName.includes("delike") || lowerName.includes("antojo")) {
-      cleanCategory = "Churrería Artesanal, Repostería Creativa & Antojos";
-      cleanSpecialty = cleanSpecialty || "Churros Crujientes Rellenos de Nutella y Arequipe, Tortas Húmedas y Marquesas";
-    } else if (lowerName.includes("bodegon") || lowerName.includes("bodegón") || lowerName.includes("minimarket") || lowerName.includes("lacteo") || lowerName.includes("lácteo") || lowerName.includes("fitness") || lowerName.includes("natural world") || lowerName.includes("deli prestigio") || lowerName.includes("doctor agua")) {
-      cleanCategory = "Bodegón Gourmet, Charcutería Fina & Mercado Saludable";
-      cleanSpecialty = cleanSpecialty || "Productos Importados, Quesos y Charcutería Artesanal, Snacks Fit y Bebidas";
-    } else if (lowerName.includes("perro") || lowerName.includes("hot dog") || lowerName.includes("cachorro")) {
-      cleanCategory = "Perros Calientes Tradicionales, Pepitos & Street Food";
-      cleanSpecialty = cleanSpecialty || "Perros Calientes con Todo y Queso Rallado, Pepitos Gratinados y Salsas Especiales";
-    } else if (lowerName.includes("sopa") || lowerName.includes("hervido") || lowerName.includes("angelica") || lowerName.includes("pola") || lowerName.includes("don rafa") || lowerName.includes("sandra") || lowerName.includes("marlen") || lowerName.includes("tia") || lowerName.includes("tupa") || lowerName.includes("arboleda") || lowerName.includes("unicentro") || lowerName.includes("central") || lowerName.includes("toldo") || lowerName.includes("miguel") || lowerName.includes("llanero") || lowerName.includes("leña valenciana") || lowerName.includes("rincon") || lowerName.includes("rincón")) {
-      cleanCategory = "Sopas Criollas, Hervidos Tradicionales & Comida Casera";
-      cleanSpecialty = cleanSpecialty || "Hervidos de Res y Gallina a la Leña, Cruzados, Secos Criollos y Sabor de Hogar";
-    } else if (lowerName.includes("paisa") || lowerName.includes("portoncito") || lowerName.includes("casita paisa")) {
-      cleanCategory = "Auténtica Gastronomía Colombiana & Sazón Paisa";
-      cleanSpecialty = cleanSpecialty || "Bandeja Paisa Típica, Arepas con Hogao, Chicharrón Crocante y Sancocho";
-    } else if (lowerName.includes("ble") || lowerName.includes("blé") || lowerName.includes("boulangerie") || lowerName.includes("croissant")) {
-      cleanCategory = "Boulangerie, Pastelería Francesa & Café Bistró";
-      cleanSpecialty = cleanSpecialty || "Croissants Artesanales de Mantequilla, Baguettes, Quiches y Café de Autor";
-    } else if (lowerName.includes("pizza") || lowerName.includes("mozzarella") || lowerName.includes("mario") || lowerName.includes("prebo") || lowerName.includes("007") || lowerName.includes("veneto") || lowerName.includes("palato") || lowerName.includes("miles") || lowerName.includes("trattoria") || lowerName.includes("pasta") || lowerName.includes("cucina") || lowerName.includes("nonna") || lowerName.includes("bottega") || lowerName.includes("salumeria") || lowerName.includes("pastas") || lowerName.includes("toscana") || lowerName.includes("tintity") || lowerName.includes("padua") || lowerName.includes("italgourmet") || lowerName.includes("anitas") || lowerName.includes("anita's") || lowerName.includes("melone")) {
-      cleanCategory = "Pizzería al Horno & Auténtica Trattoria Italiana";
-      cleanSpecialty = cleanSpecialty || "Pizzas de Masa Madre, Pasticho Tradicional al Horno y Pastas Frescas";
-    } else if (lowerName.includes("toneles") || lowerName.includes("cuevas") || lowerName.includes("tasca") || lowerName.includes("royal city") || lowerName.includes("balcon") || lowerName.includes("birra") || lowerName.includes("bombonera") || lowerName.includes("chaguaramos") || lowerName.includes("bella estrella") || lowerName.includes("beverly") || lowerName.includes("rancho nuevo")) {
-      cleanCategory = "Tasca Clásica, Tapeo Español, Cervecería & Vinos";
-      cleanSpecialty = cleanSpecialty || "Tapas Ibéricas, Jamón Serrano, Tortilla Española y Cervezas Bien Frías";
-    } else if (lowerName.includes("mostritos") || lowerName.includes("aquefrank") || lowerName.includes("popochorronitas") || lowerName.includes("hangar") || lowerName.includes("street") || lowerName.includes("buguer") || lowerName.includes("burger") || lowerName.includes("burguer") || lowerName.includes("geo") || lowerName.includes("glotones") || lowerName.includes("compi") || lowerName.includes("samy") || lowerName.includes("prado") || lowerName.includes("comelona") || lowerName.includes("dugout")) {
-      cleanCategory = "Hamburguesas Gourmet, Pepitos Criollos & Street Food";
-      cleanSpecialty = cleanSpecialty || "Hamburguesas Monumentales, Pepitos con Gratinado Especial y Salsas de la Casa";
-    } else if (lowerName.includes("arabe") || lowerName.includes("arabito") || lowerName.includes("libanes") || lowerName.includes("vagon") || lowerName.includes("shanklish") || lowerName.includes("beirut") || lowerName.includes("san miguel") || lowerName.includes("al-wadi") || lowerName.includes("elwidiala") || lowerName.includes("aiyub")) {
-      cleanCategory = "Cocina Árabe Tradicional, Shawarmas & Mezze";
-      cleanSpecialty = cleanSpecialty || "Shawarmas al Carbón, Kibbeh Frito, Hummus, Baba Ganoush y Tabaquitos";
-    } else if (lowerName.includes("grill") || lowerName.includes("parrilla") || lowerName.includes("carbon") || lowerName.includes("bunker") || lowerName.includes("fogon") || lowerName.includes("churrasc") || lowerName.includes("meson") || lowerName.includes("mesón") || lowerName.includes("rodeo") || lowerName.includes("kamedu") || lowerName.includes("brocheta") || lowerName.includes("karne")) {
-      cleanCategory = "Carnes a las Brasas, Steakhouse & Parrilla";
-      cleanSpecialty = cleanSpecialty || "Cortes Prime Madurados, Asado a la Leña y Parrillas Familiares";
-    } else if (lowerName.includes("cafe") || lowerName.includes("café") || lowerName.includes("coffee") || lowerName.includes("bistro") || lowerName.includes("galeno") || lowerName.includes("anella") || lowerName.includes("dolcezza") || lowerName.includes("boceto") || lowerName.includes("lunch") || lowerName.includes("quiznos") || lowerName.includes("boca")) {
-      cleanCategory = "Café Bistró, Lunchería Gourmet & Sándwiches de Autor";
-      cleanSpecialty = cleanSpecialty || "Café de Especialidad, Sándwiches Tostados, Brunch y Repostería Fresca";
-    } else if (lowerName.includes("buffet") || lowerName.includes("eventos") || lowerName.includes("feria") || lowerName.includes("cocinarte")) {
-      cleanCategory = "Buffet Gourmet, Eventos Especiales & Catering";
-      cleanSpecialty = cleanSpecialty || "Estaciones Gastronómicas, Almuerzos Ejecutivos, Pasapalos y Banquetes";
-    } else if (lowerName.includes("mar") || lowerName.includes("nautilus") || lowerName.includes("pescado")) {
-      cleanCategory = "Pescados Frescos, Mariscos & Jardín Gourmet";
-      cleanSpecialty = cleanSpecialty || "Frutos del Mar, Paellas Marineras y Pesca del Día";
-    } else if (lowerName.includes("garden") || lowerName.includes("imperial") || lowerName.includes("yin") || lowerName.includes("wei") || lowerName.includes("chino") || lowerName.includes("lila su")) {
-      cleanCategory = "Alta Cocina Asiática, Cantonesa & Especialidades Wok";
-      cleanSpecialty = cleanSpecialty || "Platos al Wok, Arroz Especial Cantonés, Dim Sum y Pato Laqueado";
-    } else if (lowerName.includes("dorado") || lowerName.includes("lounge") || lowerName.includes("bar") || lowerName.includes("ubuntu") || lowerName.includes("esquina") || lowerName.includes("isabella") || lowerName.includes("drink") || lowerName.includes("tahiti")) {
-      cleanCategory = "Resto-Bar Gourmet, Coctelería de Autor & Tapas";
-      cleanSpecialty = cleanSpecialty || "Coctelería de Vanguardia, Platos para Compartir y Música en Vivo";
-    } else if (lowerName.includes("sambil")) {
-      cleanCategory = "Paseo Gastronómico Sambil & Feria Gourmet";
-      cleanSpecialty = cleanSpecialty || "Selección de Marcas Culinarias, Opciones Familiares y Postres";
-    } else if (lowerName.includes("frida")) {
-      cleanCategory = "Cocina Mexicana Contemporánea & Tacos de Autor";
-      cleanSpecialty = cleanSpecialty || "Tacos al Pastor, Quesadillas, Margaritas y Guacamole Fresco";
-    } else {
-      cleanCategory = "Gastronomía Selecta & Restaurante Gourmet";
-      cleanSpecialty = cleanSpecialty || `Platos exclusivos y atención personalizada en ${name}`;
+  const normalizeSearch = (val: string): string =>
+    val
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+  const ARCHETYPE_CATEGORY_META: Record<
+    Exclude<BusinessArchetype, "generic">,
+    { category: string; specialty: string }
+  > = {
+    sushi: {
+      category: "Sushi Bar, Ceviches & Gastronomía Nikkei",
+      specialty: "Poke Bowls Hawaianos, Rolls Especiales, Ceviche Clásico y Ramen",
+    },
+    chinese: {
+      category: "Alta Cocina Asiática, Cantonesa & Especialidades Wok",
+      specialty: "Arroz Frito Especial Cantonés, Lumpias, Costillitas Sal y Pimienta y Wok",
+    },
+    arabic: {
+      category: "Cocina Árabe Tradicional, Shawarmas & Mezze",
+      specialty: "Shawarmas al Carbón, Kibbeh Frito, Hummus, Baba Ganoush y Tabaquitos",
+    },
+    pizza: {
+      category: "Pizzería al Horno & Auténtica Trattoria Italiana",
+      specialty: "Pizzas de Masa Madre, Pasticho Tradicional al Horno y Pastas Frescas",
+    },
+    paella: {
+      category: "Marisquería, Cocina Española & Frutos del Mar",
+      specialty: "Auténtica Paella a la Leña, Pescados Frescos, Pulpo a la Gallega y Mariscos",
+    },
+    pollo: {
+      category: "Pollo a las Brasas, Crispy Chicken & Parrillas Familiares",
+      specialty: "Pollo al Carbón Jugoso, Crispy Chicken, Hallaquitas, Guasacaca y Tostones",
+    },
+    cachapa: {
+      category: "Cachapería Tradicional, Carnes en Vara & Sazón Criolla",
+      specialty: "Cachapas de Maíz Tierno con Doble Queso de Mano, Pernil y Cochino Frito",
+    },
+    arepa: {
+      category: "Arepera Tradicional, Empanadas & Cocina Criolla",
+      specialty: "Arepas Resueltas al Budare, Empanadas Crujientes, Tequeños y Platos Criollos",
+    },
+    smokehouse: {
+      category: "Smokehouse, Brisket Ahumado & BBQ Artesanal",
+      specialty: "Brisket Ahumado al Quebracho por 12 Horas, Costillas BBQ y Pulled Pork",
+    },
+    churrasco: {
+      category: "Churrasquería Brasileña & Rodizio de Carnes",
+      specialty: "Picanha al Espeto, Cortes Nobles a las Brasas, Farofa y Piña Asada",
+    },
+    grill: {
+      category: "Carnes a las Brasas, Steakhouse & Parrilla",
+      specialty: "Punta Trasera Prime Madurada, Asado a la Leña y Parrillas Familiares",
+    },
+    mexican: {
+      category: "Cocina Mexicana Contemporánea & Tacos de Autor",
+      specialty: "Tacos al Pastor y Birria, Nachos Supremos, Quesadillas y Guacamole Fresco",
+    },
+    perros: {
+      category: "Perros Calientes Tradicionales, Pepitos & Street Food",
+      specialty: "Perros Calientes con Todo y Queso Rallado, Pepitos Gratinados y Salchipapas",
+    },
+    burger: {
+      category: "Hamburguesas Gourmet, Pepitos Criollos & Street Food",
+      specialty: "Hamburguesas Smash Dobles, Pepitos Gratinados y Papas Rústicas",
+    },
+    paisa: {
+      category: "Auténtica Gastronomía Colombiana & Sazón Paisa",
+      specialty: "Bandeja Paisa Típica, Arepas con Hogao, Chicharrón Crocante y Sancocho",
+    },
+    soup: {
+      category: "Sopas Criollas, Hervidos Tradicionales & Comida Casera",
+      specialty: "Hervidos de Res y Gallina a la Leña, Cruzados, Secos Criollos y Sabor de Hogar",
+    },
+    boulangerie: {
+      category: "Boulangerie, Pastelería Francesa & Café Bistró",
+      specialty: "Croissants Artesanales de Mantequilla, Baguettes, Quiches y Café de Autor",
+    },
+    chocolate: {
+      category: "Chocolatería Artesanal Bean-to-Bar & Bombones de Cacao",
+      specialty: "Bombones Rellenos de Cacao Venezolano, Tabletas Finas y Marquesas",
+    },
+    icecream: {
+      category: "Heladería Artesanal, Gelato, Cocadas & Malteadas",
+      specialty: "Helados Artesanales Cremosos, Malteadas Espesas, Waffles y Frappés de Fruta",
+    },
+    bakery: {
+      category: "Panadería Artesanal, Pastelería Fina & Repostería Creativa",
+      specialty: "Tortas de Autor, Cachitos, Pan Recién Horneado, Galletas y Café de Especialidad",
+    },
+    churros: {
+      category: "Churrería Artesanal, Repostería Creativa & Antojos",
+      specialty: "Churros Crujientes Rellenos de Nutella y Arequipe, Tortas Húmedas y Marquesas",
+    },
+    bodegon: {
+      category: "Bodegón Gourmet, Charcutería Fina & Mercado Saludable",
+      specialty: "Tablas de Quesos y Charcutería Artesanal, Bowls Saludables y Productos Selectos",
+    },
+    cafe: {
+      category: "Café Bistró, Lunchería Gourmet & Sándwiches de Autor",
+      specialty: "Café de Especialidad, Sándwiches Tostados, Club House, Wraps y Desayunos",
+    },
+    buffet: {
+      category: "Buffet Gourmet, Eventos Especiales & Catering",
+      specialty: "Estaciones Gastronómicas, Almuerzos Ejecutivos, Pasapalos y Banquetes",
+    },
+    tasca: {
+      category: "Tasca Clásica, Gastrobar, Tapas & Cervecería",
+      specialty: "Tapas Ibéricas, Jamón Serrano, Tortilla Española y Cervezas Bien Frías",
+    },
+    cevicheria: {
+      category: "Cevichería, Marisquería & Cocina Marina",
+      specialty: "Ceviche Clásico de Pescado, Leche de Tigre, Jalea Mixta y Arroz con Mariscos",
+    },
+    criollo: {
+      category: "Cocina Criolla Peruana, Picantería & Recreo Campestre",
+      specialty: "Lomo Saltado al Wok, Ají de Gallina, Anticuchos a la Parrilla y Chicha Morada",
+    },
+  };
+
+  const resolveArchetypeFromName = (rawNameVal: string, emailVal = ""): BusinessArchetype => {
+    const cleanTarget = normalizeSearch(`${rawNameVal} ${emailVal}`);
+
+    if (
+      /\b(sushi|ramen|poke|tokio|bonsai|nikkei|k'?tsu|kai|origami|hikari|teriyaki|izakaya|tempura|gyoza\w*|makis?|maki)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "sushi";
+    }
+    if (
+      /\b(cevicher\w*|cebich\w*|marisquer\w*|marisc\w*|caleta|chalana|conchas|cangrej\w*|marea|7\s+mares|siete\s+mares|langostin\w*)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "cevicheria";
+    }
+    if (
+      /\b(chino|china|canton\w*|wok|panda|lila\s+su|beijing|wei|lay\s+yin|shenzhen|shen|sang\s+wah|xing\s+wah|hing\s+fai|mei\s+siu|wong\s+ko|aloz\s+flito|lumpier\w*|lumpia\w*|chifa|taiwan|asian|asiatic\w*|dim\s*sum|bao|oriental)\b/.test(
+        cleanTarget
+      ) ||
+      /\bimperial\s+garden\b/.test(cleanTarget)
+    ) {
+      return "chinese";
+    }
+    if (
+      /\b(paella\w*|galicia|galeon|pescad\w*|puertomar\w*|amkelmar|faro\s+de\s+la\s+costa|freidur\w*|nautilus|catamar|nautico|muelle|morrocoy|venemar|mar\s+y\s+tierra|trucha|pargo|camaron\w*|fish|espanol[ae]?)\b/.test(
+        cleanTarget
+      ) ||
+      /\brias\b/.test(cleanTarget) ||
+      /\bdel\s+mar\b/.test(cleanTarget)
+    ) {
+      return "paella";
+    }
+    if (
+      /\b(poller\w*|pollo\w*|brasa\w*|chicken|broaster|broster|asobroste\w*|alitas|wings|poyo|palacio\s+del\s+pollo|rostic\w*)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "pollo";
+    }
+    if (
+      /\b(cachap\w*|kchap\w*|shaday|maiz|chicharron\w*|q'delicias|carnes\s+en\s+vara)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "cachapa";
+    }
+    if (
+      /\b(arep\w*|empanad\w*|pastelito\w*|pasteles|tequen\w*|tequezam|hallac\w*|pasapalo\w*|patacon\w*|tumbarrancho\w*|mandoc\w*|san\s+blas|criollos|la\s+criolla)\b/.test(
+        cleanTarget
+      ) ||
+      /\btito'?s?\b/.test(cleanTarget)
+    ) {
+      return "arepa";
+    }
+    if (/\b(smoke\w*|gabo|brisket|ahumad\w*|bbq|pulled\s+pork)\b/.test(cleanTarget)) {
+      return "smokehouse";
+    }
+    if (/\b(churrasc\w*|rodizio|picanha|gaucho)\b/.test(cleanTarget)) {
+      return "churrasco";
+    }
+    if (/\b(chocolat\w*|sarrapia|cacao|bombon\w*)\b/.test(cleanTarget)) {
+      return "chocolate";
+    }
+    if (
+      /\b(helad\w*|gelat\w*|amorino|bacci|ice\s*cream|maltead\w*|frappe\w*|cocad\w*|cepillad\w*|palet\w*|yogurt|enfrutad\w*)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "icecream";
+    }
+    if (/\b(boulangerie|croissant\w*)\b/.test(cleanTarget) || /\bble\b/.test(cleanTarget)) {
+      return "boulangerie";
+    }
+    if (
+      /\b(churro\w*|sweet|delike|antojo\w*|waffl\w*|waffull\w*|cinnaroll\w*)\b/.test(cleanTarget)
+    ) {
+      return "churros";
+    }
+    if (
+      /\b(panader\w*|pasteler\w*|reposter\w*|bakery|poncake\w*|ponquec\w*|tortas?|cake\w*|azucar|dolce\w*|cookie\w*|gallet\w*|chip\s+roca|postre\w*|meriender\w*|brot|donut\w*|donas|cupcake\w*|pannacotta|brownie\w*)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "bakery";
+    }
+    if (
+      /\b(bodegon\w*|minimarket|lacteo\w*|fitness|natural\s+world|deli\s+prestigio|doctor\s+agua|charcuter\w*|delicatessen|saludable\w*|fit\s+market|vegan\w*|market)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "bodegon";
+    }
+    if (
+      /\b(perro\w*|perrazo\w*|perroman\w*|hot\s*dog\w*|cachorro\w*|dogos|auridog)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "perros";
+    }
+    if (
+      /\b(mostritos|aquefrank|popochorronitas|hangar|garage|garaje|street\s*food|urban\s*food|fast\s*food|hamburgues\w*|burger\w*|burguer\w*|burges|borger|burgues|pepito\w*|pepiter\w*|calle\s+del\s+hambre|montadit\w*|crunch\w*|crispy\w*|mordisco\w*|mordidita\w*|comelona|glotones|dugout|compi|samy|geo\s+buguer|buguer|prado\s+express|punto\s+fat|papero)\b/.test(
+        cleanTarget
+      ) ||
+      /fastfood\b/.test(cleanTarget)
+    ) {
+      return "burger";
+    }
+    if (/\b(mexic\w*|taco\w*|taquer\w*|burrito\w*|quesadill\w*|birria|tequila|fonda|frida|chido'?s?)\b/.test(cleanTarget)) {
+      return "mexican";
+    }
+    if (/\b(paisa|portoncito|casita\s+paisa|colombian\w*|bandeja)\b/.test(cleanTarget)) {
+      return "paisa";
+    }
+    if (
+      /\b(pizz\w*|mozzarella|prebo|007|veneto|palato|miles|trattoria|pasta\w*|cucina|nonna|bottega|salumeria|toscana|tintity|padua|ital\w*|anita'?s?|melone|da\s+mario|mario'?s?|cosa\s+nostra|trastevere|corleone|mangia|semola|finestra|romano|venecia|napoli|roma)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "pizza";
+    }
+    if (
+      /\b(arab\w*|libanes\w*|shanklish|beirut|san\s+miguel|al-wadi|elwidiala|aiyub|shawarm\w*|chawarm\w*|kibbeh|falafel|hummus|alepo|suriaty|dubai|vagon\s+libanes)\b/.test(
+        cleanTarget
+      ) ||
+      /\bvagon\b/.test(cleanTarget)
+    ) {
+      return "arabic";
+    }
+    if (
+      /\b(grill\w*|parrill\w*|parril\w*|carbon|fogon|meson|rodeo|kamedu\w*|brocheta\w*|karne|asados?|brasero|brazas|barbacoa|steakhouse|steak|chivo|carnita\w*|cordero|vaquero|bunker|thebunker|mr\.?\s*pig|cerdo|lechon|barril)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "grill";
+    }
+    if (
+      /\b(toneles|cuevas|tasca\w*|royal\s+city|balcon|birra\w*|bombonera|chaguaramos|bella\s+estrella|beverly|rancho\s+nuevo|gastrobar|restobar|resto[\s-]*bar|cervecer\w*|tapas|lounge|dorado|ubuntu|isabella|drink|tahiti)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "tasca";
+    }
+    if (
+      /\b(sopa\w*|hervid\w*|sancoch\w*|llanero|angelica|pola|don\s+rafa|sandra|marlen|tia|tupa|arboleda|unicentro|central|toldo|miguel|lena\s+valenciana|rincon|sazon|caney|konuko|conuco|bohio|como\s+en\s+casa|zuliano|andino|casero|casera|comedor)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "soup";
+    }
+    if (
+      /\b(cafe|coffee|coffe|espresso|latte|bistro|galeno|anella|boceto|lunch\w*|fuente\s+de\s+soda|quiznos|wrap\w*|sandwich\w*|sanduch\w*|panini\w*|tostad\w*|desayun\w*|brunch)\b/.test(
+        cleanTarget
+      ) ||
+      /\bboca\b/.test(cleanTarget)
+    ) {
+      return "cafe";
+    }
+    if (/\b(buffet|eventos|feria|cocinarte|sambil|catering|banquet\w*)\b/.test(cleanTarget)) {
+      return "buffet";
+    }
+    if (
+      /\b(picanter\w*|huarike\w*|huarique\w*|anticuch\w*|pachamanca\w*|chicharroner\w*|caldo\s+de\s+gallina|recreo|campestre|miski|taypa|tumi|inka|peruano\w*|criolla\s+peruana)\b/.test(
+        cleanTarget
+      )
+    ) {
+      return "criollo";
+    }
+    return "generic";
+  };
+
+  const resolveArchetypeFromCategory = (explicitCat: string): BusinessArchetype => {
+    const c = normalizeSearch(explicitCat);
+    if (
+      c === "restaurante gourmet & cocina local" ||
+      c === "gastronomia selecta & restaurante gourmet" ||
+      c === "gastronomia gourmet & cocina local"
+    ) {
+      return "generic";
+    }
+    // High-specificity checks first so hybrid labels never misroute
+    if (/\b(chocolat\w*|cacao|bombon\w*)\b/.test(c)) return "chocolate";
+    if (/\b(helad\w*|gelat\w*|dolcer\w*|frappe\w*|maltead\w*|cocad\w*|palet\w*|yogurt|congelad\w*)\b/.test(c)) return "icecream";
+    if (/\bboulangerie\b/.test(c)) return "boulangerie";
+    if (/\b(churr\w*|antojos)\b/.test(c)) return "churros";
+    if (/\b(panader\w*|pasteler\w*|reposter\w*|bakery|ponquec\w*|gallet\w*)\b/.test(c) && !/\bcafe\b/.test(c)) return "bakery";
+    if (/\b(smokehouse|ahumad\w*|brisket)\b/.test(c)) return "smokehouse";
+    if (/\b(churrasqu\w*|rodizio)\b/.test(c)) return "churrasco";
+    if (/\b(sushi|nikkei|poke)\b/.test(c)) return "sushi";
+    if (/\b(cevicher\w*|cebich\w*|leche\s+de\s+tigre|jalea|cocina\s+marina)\b/.test(c)) return "cevicheria";
+    if (/\b(chifa|chin[ao]|canton\w*|wok)\b/.test(c)) return "chinese";
+    if (/\b(arab\w*|libanes\w*|shawarm\w*|mezze)\b/.test(c)) return "arabic";
+    if (/^(hot\s*dogs?|perros\s*calientes)/.test(c) || /\bperros\s+calientes\b/.test(c)) return "perros";
+    if (/\b(hamburgues\w*|burger\w*|smash|pepitos|street\s+food)\b/.test(c)) return "burger";
+    if (/\b(pizz\w*|trattoria|ristorante|pastas?\s+frescas|pastas?\s+artesanales|pastas?\s+al\s+horno)\b/.test(c)) return "pizza";
+    if (/\b(bodegon\w*|minimarket|lacte\w*|fit\s+market|mercado\s+saludable|delicatessen|deli)\b/.test(c)) return "bodegon";
+    if (/\b(marisquer\w*|paella\w*|freidur\w*|pescados|frutos\s+del\s+mar|espanola|portuguesa)\b/.test(c)) return "paella";
+    if (/\b(poller\w*|pollo|broaster|broster|crispy\s+chicken|alitas)\b/.test(c)) return "pollo";
+    if (/\b(picanter\w*|criolla\s+peruana|recreo\s+campestre|lomo\s+saltado|huarique)\b/.test(c)) return "criollo";
+    if (/\b(cachap\w*|carnes\s+en\s+vara)\b/.test(c)) return "cachapa";
+    if (/\b(areper\w*|empanad\w*|pastelitos|tequen\w*)\b/.test(c)) return "arepa";
+    if (/\b(mexican\w*|tacos)\b/.test(c)) return "mexican";
+    if (/\b(colombian\w*|paisa)\b/.test(c)) return "paisa";
+    if (/\b(parrill\w*|steakhouse|cortes\s+prime|cortes\s+a\s+la\s+parrilla|carnes\s+maduradas|carnes\s+a\s+las\s+brasas|brochetas|cerdo,\s+costillitas)\b/.test(c)) return "grill";
+    if (/\b(sopas?|hervidos?|comida\s+casera|cocina\s+casera|gastronomia\s+casera|cocina\s+criolla|comida\s+criolla)\b/.test(c)) return "soup";
+    if (/\b(tasca|gastrobar|restobar|resto[\s-]*bar|disco\s+lounge|coffee\s+bar|tapas\s+espanolas)\b/.test(c)) return "tasca";
+    if (/\b(cafe|luncher\w*|wraps|sandwiches|sanguch\w*|meriendas|refresh\s+bar|bistro|francesa)\b/.test(c)) return "cafe";
+    if (/\b(panader\w*|pasteler\w*|reposter\w*)\b/.test(c)) return "bakery";
+    if (/\b(italian\w*)\b/.test(c)) return "pizza";
+    if (/\b(buffet|catering|feria\s+gastronomica|paseo\s+gastronomico)\b/.test(c)) return "buffet";
+    return "generic";
+  };
+
+  let cleanCategory = data.category?.trim() || "";
+  let cleanSpecialty = data.specialty?.trim() || "";
+
+  let archetype: BusinessArchetype = cleanCategory
+    ? resolveArchetypeFromCategory(cleanCategory)
+    : "generic";
+
+  if (archetype === "generic") {
+    const inferredFromName = resolveArchetypeFromName(name, data.email || "");
+    if (inferredFromName !== "generic") {
+      archetype = inferredFromName;
+      cleanCategory = ARCHETYPE_CATEGORY_META[archetype].category;
+      if (
+        !cleanSpecialty ||
+        cleanSpecialty.startsWith("Platos Especiales y Atención") ||
+        cleanSpecialty.startsWith("Platos exclusivos")
+      ) {
+        cleanSpecialty = ARCHETYPE_CATEGORY_META[archetype].specialty;
+      }
     }
   }
 
-  cleanSpecialty = cleanSpecialty || `Lo mejor de ${cleanCategory} con atención de primera`;
+  if (!cleanCategory) {
+    cleanCategory =
+      archetype !== "generic"
+        ? ARCHETYPE_CATEGORY_META[archetype].category
+        : "Gastronomía Selecta & Restaurante Gourmet";
+  }
+
+  if (!cleanSpecialty) {
+    cleanSpecialty =
+      archetype !== "generic"
+        ? ARCHETYPE_CATEGORY_META[archetype].specialty
+        : `Platos exclusivos y atención personalizada en ${name}`;
+  }
 
   const mapQuery =
     lat && lng
@@ -3841,101 +4159,46 @@ export function createBusinessFromGmbData(data: {
     : `https://maps.google.com/maps?q=${mapQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
   const googleMapsDirectionsUrl = lat && lng ? `https://www.google.com/maps/place/${lat},${lng}` : `https://maps.google.com/?q=${mapQuery}`;
 
-  // Smart category-based dish image selection
-  const catLower = (cleanCategory + " " + cleanSpecialty + " " + name + " " + (data.email || "")).toLowerCase();
-  let mainDishImg = dishPuntaTrasera;
-  let secondaryDishImg = dishParrilladaMixta;
-  let dessertImg = dishQuesilloVenezolano;
+  // Unified hero image, hero copy, menu offerings & reviews driven strictly by resolved archetype
+  const HERO_BY_ARCHETYPE: Record<BusinessArchetype, string> = {
+    pizza: heroNapoletana,
+    sushi: heroSushiNikkei,
+    paella: heroSpaPaella,
+    pollo: heroPolloBrasas,
+    cachapa: heroArepaCriollo,
+    arepa: heroArepaCriollo,
+    smokehouse: heroSmokeBbq,
+    churrasco: heroFarofa,
+    grill: heroFarofa,
+    mexican: heroArepaCriollo,
+    perros: heroBurgerStreet,
+    burger: heroBurgerStreet,
+    paisa: heroArepaCriollo,
+    soup: heroSopaSancocho,
+    boulangerie: tuttoTiramisu,
+    chocolate: heroChurrosDessert,
+    icecream: heroChurrosDessert,
+    bakery: heroChurrosDessert,
+    churros: heroChurrosDessert,
+    bodegon: dishShanklishMezze,
+    cafe: tuttoTiramisu,
+    buffet: dishParrilladaMixta,
+    tasca: heroSpaPaella,
+    arabic: heroShanklish,
+    chinese: heroChineseWok,
+    cevicheria: heroSpaPaella,
+    criollo: heroArepaCriollo,
+    generic: dishRisottoPorcini,
+  };
 
-  if (catLower.includes("pizza") || catLower.includes("ital") || catLower.includes("pasta") || catLower.includes("nonna") || catLower.includes("mozzarella") || catLower.includes("mario") || catLower.includes("padua") || catLower.includes("anita")) {
-    mainDishImg = dishPizzaMargherita;
-    secondaryDishImg = tuttoPasticho;
-    dessertImg = dishCannoliSiciliani;
-  } else if (catLower.includes("sushi") || catLower.includes("nikkei") || catLower.includes("ramen") || catLower.includes("poke") || catLower.includes("tokio") || catLower.includes("japo") || catLower.includes("bonsai") || catLower.includes("kai") || catLower.includes("origami")) {
-    mainDishImg = heroSushiNikkei;
-    secondaryDishImg = dishRisottoPorcini;
-    dessertImg = dishCannoliSiciliani;
-  } else if (catLower.includes("paella") || catLower.includes("marisco") || catLower.includes("pescad") || catLower.includes("galicia") || catLower.includes("rias") || catLower.includes("galeon") || catLower.includes("mar") || catLower.includes("puertomar") || catLower.includes("faro") || catLower.includes("freiduria") || catLower.includes("freiduría")) {
-    mainDishImg = dishPaellaMariscos;
-    secondaryDishImg = heroSpaPaella;
-    dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("pollo") || catLower.includes("chicken") || catLower.includes("broaster") || catLower.includes("asobroste") || catLower.includes("alitas") || catLower.includes("wings") || catLower.includes("poyo")) {
-    mainDishImg = heroPolloBrasas;
-    secondaryDishImg = dishParrilladaMixta;
-    dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("pastelito") || catLower.includes("san blas") || catLower.includes("cachap") || catLower.includes("shaday") || catLower.includes("maiz") || catLower.includes("chicharron") || catLower.includes("q'delicias") || catLower.includes("mexican") || catLower.includes("taco") || catLower.includes("fonda") || catLower.includes("tequila")) {
-    mainDishImg = heroArepaCriollo;
-    secondaryDishImg = dishParrilladaMixta;
-    dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("smoke") || catLower.includes("gabo") || catLower.includes("brisket") || catLower.includes("ahumado")) {
-    mainDishImg = heroSmokeBbq;
-    secondaryDishImg = dishPicanhaChurrasco;
-    dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("sopa") || catLower.includes("hervido") || catLower.includes("sancocho") || catLower.includes("llanero") || catLower.includes("toldo") || catLower.includes("miguel")) {
-    mainDishImg = heroSopaSancocho;
-    secondaryDishImg = dishParrilladaMixta;
-    dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("chino") || catLower.includes("china") || catLower.includes("canton") || catLower.includes("wok") || catLower.includes("panda") || catLower.includes("lila su") || catLower.includes("garden") || catLower.includes("imperial") || catLower.includes("yin") || catLower.includes("wei") || catLower.includes("beijing")) {
-    mainDishImg = heroChineseWok;
-    secondaryDishImg = dishRisottoPorcini;
-    dessertImg = dishCannoliSiciliani;
-  } else if (catLower.includes("churro") || catLower.includes("sweet") || catLower.includes("cake") || catLower.includes("delike") || catLower.includes("antojo") || catLower.includes("dolce") || catLower.includes("panader") || catLower.includes("pasteler") || catLower.includes("reposter") || catLower.includes("bakery") || catLower.includes("poncake") || catLower.includes("azucar") || catLower.includes("azúcar") || catLower.includes("helad") || catLower.includes("congelado") || catLower.includes("palet") || catLower.includes("yogurt") || catLower.includes("chocolat") || catLower.includes("cookie") || catLower.includes("gallet") || catLower.includes("malteada") || catLower.includes("frappe") || catLower.includes("frappé")) {
-    mainDishImg = heroChurrosDessert;
-    secondaryDishImg = tuttoTiramisu;
-    dessertImg = dishCannoliSiciliani;
-  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("street") || catLower.includes("hamburguesa") || catLower.includes("buguer") || catLower.includes("burger") || catLower.includes("burguer") || catLower.includes("geo") || catLower.includes("glotones") || catLower.includes("compi") || catLower.includes("samy") || catLower.includes("prado") || catLower.includes("perro") || catLower.includes("perrito") || catLower.includes("hot dog") || catLower.includes("hotdog") || catLower.includes("cachorro") || catLower.includes("comelona") || catLower.includes("dugout")) {
-    mainDishImg = heroBurgerStreet;
-    secondaryDishImg = dishParrilladaMixta;
-    dessertImg = dishQuesilloVenezolano;
-  } else if (catLower.includes("arabe") || catLower.includes("liban") || catLower.includes("arabito") || catLower.includes("shawarma") || catLower.includes("chawarma") || catLower.includes("shanklish") || catLower.includes("al-wadi")) {
-    mainDishImg = dishShawarmaPlatter;
-    secondaryDishImg = dishShanklishMezze;
-    dessertImg = baklavaImg;
-  } else if (catLower.includes("churrasc") || catLower.includes("rodizio") || catLower.includes("brasil")) {
-    mainDishImg = dishPicanhaChurrasco;
-    secondaryDishImg = dishAbacaxiGrelhado;
-    dessertImg = dishQuesilloVenezolano;
-  }
+  const heroBannerImg = HERO_BY_ARCHETYPE[archetype];
 
-  // Determine hero banner image tailored to cuisine
-  let heroBannerImg = mainDishImg;
-  if (catLower.includes("pizza") || catLower.includes("ital") || catLower.includes("pasta") || catLower.includes("nonna") || catLower.includes("mozzarella") || catLower.includes("mario") || catLower.includes("prebo") || catLower.includes("007") || catLower.includes("toscana") || catLower.includes("tintity") || catLower.includes("padua") || catLower.includes("anita")) {
-    heroBannerImg = heroNapoletana;
-  } else if (catLower.includes("sushi") || catLower.includes("poke") || catLower.includes("ramen") || catLower.includes("nikkei") || catLower.includes("cebich") || catLower.includes("ceviche") || catLower.includes("tokio") || catLower.includes("bonsai") || catLower.includes("kai") || catLower.includes("origami")) {
-    heroBannerImg = heroSushiNikkei;
-  } else if (catLower.includes("paella") || catLower.includes("marisco") || catLower.includes("pescad") || catLower.includes("galicia") || catLower.includes("rias") || catLower.includes("galeon") || catLower.includes("puertomar") || catLower.includes("amkelmar") || catLower.includes("nautilus") || catLower.includes("faro") || catLower.includes("freiduria") || catLower.includes("freiduría")) {
-    heroBannerImg = heroSpaPaella;
-  } else if (catLower.includes("pollo") || catLower.includes("chicken") || catLower.includes("broaster") || catLower.includes("asobroste") || catLower.includes("alitas") || catLower.includes("wings") || catLower.includes("poyo") || catLower.includes("palacio del pollo")) {
-    heroBannerImg = heroPolloBrasas;
-  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("pastelito") || catLower.includes("san blas") || catLower.includes("criollo") || catLower.includes("cachap") || catLower.includes("shaday") || catLower.includes("maiz") || catLower.includes("chicharron") || catLower.includes("q'delicias") || catLower.includes("paisa") || catLower.includes("portoncito") || catLower.includes("mexican") || catLower.includes("taco") || catLower.includes("fonda") || catLower.includes("tequila")) {
-    heroBannerImg = heroArepaCriollo;
-  } else if (catLower.includes("smoke") || catLower.includes("gabo") || catLower.includes("brisket") || catLower.includes("ahumado")) {
-    heroBannerImg = heroSmokeBbq;
-  } else if (catLower.includes("grill") || catLower.includes("parrilla") || catLower.includes("steak") || catLower.includes("carne en vara") || catLower.includes("carbon") || catLower.includes("churrasc") || catLower.includes("rodizio") || catLower.includes("bunker") || catLower.includes("meson") || catLower.includes("rodeo") || catLower.includes("kamedu") || catLower.includes("farofa") || catLower.includes("brocheta") || catLower.includes("karne")) {
-    heroBannerImg = heroFarofa;
-  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("street") || catLower.includes("hamburguesa") || catLower.includes("buguer") || catLower.includes("burger") || catLower.includes("burguer") || catLower.includes("geo") || catLower.includes("glotones") || catLower.includes("compi") || catLower.includes("samy") || catLower.includes("prado") || catLower.includes("perro") || catLower.includes("perrito") || catLower.includes("hot dog") || catLower.includes("hotdog") || catLower.includes("cachorro") || catLower.includes("comelona") || catLower.includes("dugout")) {
-    heroBannerImg = heroBurgerStreet;
-  } else if (catLower.includes("arabe") || catLower.includes("liban") || catLower.includes("arabito") || catLower.includes("shawarma") || catLower.includes("chawarma") || catLower.includes("shanklish") || catLower.includes("beirut") || catLower.includes("san miguel") || catLower.includes("vagon") || catLower.includes("al-wadi")) {
-    heroBannerImg = heroShanklish;
-  } else if (catLower.includes("chino") || catLower.includes("china") || catLower.includes("canton") || catLower.includes("wok") || catLower.includes("panda") || catLower.includes("lila su") || catLower.includes("garden") || catLower.includes("imperial") || catLower.includes("yin") || catLower.includes("wei") || catLower.includes("beijing")) {
-    heroBannerImg = heroChineseWok;
-  } else if (catLower.includes("sopa") || catLower.includes("hervido") || catLower.includes("sancocho") || catLower.includes("llanero") || catLower.includes("toldo") || catLower.includes("miguel") || catLower.includes("angelica") || catLower.includes("pola") || catLower.includes("don rafa") || catLower.includes("sandra") || catLower.includes("leña valenciana") || catLower.includes("arboleda") || catLower.includes("rincon") || catLower.includes("rincón")) {
-    heroBannerImg = heroSopaSancocho;
-  } else if (catLower.includes("churro") || catLower.includes("sweet") || catLower.includes("cake") || catLower.includes("delike") || catLower.includes("antojo") || catLower.includes("dolce") || catLower.includes("panader") || catLower.includes("pasteler") || catLower.includes("reposter") || catLower.includes("bakery") || catLower.includes("poncake") || catLower.includes("azucar") || catLower.includes("azúcar") || catLower.includes("helad") || catLower.includes("congelado") || catLower.includes("palet") || catLower.includes("yogurt") || catLower.includes("chocolat") || catLower.includes("cookie") || catLower.includes("gallet") || catLower.includes("malteada") || catLower.includes("frappe") || catLower.includes("frappé")) {
-    heroBannerImg = heroChurrosDessert;
-  } else if (catLower.includes("ble") || catLower.includes("blé") || catLower.includes("cafe") || catLower.includes("café") || catLower.includes("coffee") || catLower.includes("bistro") || catLower.includes("wrap") || catLower.includes("galeno") || catLower.includes("anella") || catLower.includes("boceto") || catLower.includes("lunch") || catLower.includes("quiznos") || catLower.includes("boca") || catLower.includes("deli")) {
-    heroBannerImg = tuttoTiramisu;
-  } else if (catLower.includes("toneles") || catLower.includes("cuevas") || catLower.includes("tasca") || catLower.includes("gastrobar") || catLower.includes("licobar") || catLower.includes("beach bar") || catLower.includes("beach club") || catLower.includes("cervecer") || catLower.includes("tapas") || catLower.includes("royal city") || catLower.includes("balcon") || catLower.includes("birra") || catLower.includes("bombonera") || catLower.includes("chaguaramos") || catLower.includes("bella estrella") || catLower.includes("beverly") || catLower.includes("rancho nuevo")) {
-    heroBannerImg = heroSpaPaella;
-  }
-
-  // Archetype-tailored hero section and dishes
   let heroHeadline = `Experiencia Exclusiva en ${name}`;
   let heroSubtitle = `Disfruta de la mejor calidad y servicio especializado en ${name}. Revisa nuestras especialidades y haz tu pedido directamente por WhatsApp.`;
   let features = ["Atención Personalizada", "Calidad Garantizada", "Pedidos por WhatsApp", "Ubicación Céntrica"];
   let offeringsList: BusinessProfile["offerings"] = [];
 
-  if (catLower.includes("pizza") || catLower.includes("ital") || catLower.includes("pasta") || catLower.includes("nonna") || catLower.includes("mozzarella") || catLower.includes("mario") || catLower.includes("prebo")) {
+  if (archetype === "pizza") {
     heroHeadline = `Auténtica Cocina Italiana & Pizzería al Horno en ${name}`;
     heroSubtitle = `Pizzas a la leña con masa madre de fermentación lenta, pastas frescas estiradas a mano, salsas de la nonna y quesos importados de Italia.`;
     features = ["Horno a la Leña Tradicional", "Pastas Frescas al Huevo", "Pomodoro San Marzano & Mozzarella", "Delivery & Pickup por WhatsApp"];
@@ -3988,7 +4251,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("sushi") || catLower.includes("poke") || catLower.includes("tokio") || catLower.includes("bonsai") || catLower.includes("nikkei") || catLower.includes("ramen")) {
+  } else if (archetype === "sushi") {
     heroHeadline = `Gastronomía Nikkei, Poke Bowls & Sushi Bar en ${name}`;
     heroSubtitle = `Salmón fresco certificado, rolls de autor flameados en mesa, poke bowls hawaianos con ingredientes seleccionados y ramen tradicional.`;
     features = ["Pescados Frescos del Día", "Rolls Flameados de Autor", "Poke Bowls Personalizables", "Empaque Especial para Delivery"];
@@ -4041,8 +4304,8 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("paella") || catLower.includes("galicia") || catLower.includes("rias") || catLower.includes("galeon") || catLower.includes("marisco") || catLower.includes("pescad")) {
-    heroHeadline = `Paellas a la Leña, Cocina Gallega & Frutos del Mar en ${name}`;
+  } else if (archetype === "paella") {
+    heroHeadline = `Paellas a la Leña, Cocina Marinera & Frutos del Mar en ${name}`;
     heroSubtitle = `Arroces en paellera gigante con azafrán español, camarones jumbo, calamares, pulpo tierno al pimentón de la vera y los tesoros del mar.`;
     features = ["Paellas a la Leña Tradicionales", "Mariscos del Día Garantizados", "Pulpo al Estilo Gallego", "Porciones Generosas para Compartir"];
     offeringsList = [
@@ -4094,7 +4357,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("pollo") || catLower.includes("chicken") || catLower.includes("broaster") || catLower.includes("asobroste") || catLower.includes("alitas") || catLower.includes("wings") || catLower.includes("poyo")) {
+  } else if (archetype === "pollo") {
     heroHeadline = `El Auténtico Pollo en Brasas al Carbón en ${name}`;
     heroSubtitle = `Pollo marinado con hierbas frescas y sazón tradicional, asado lentamente sobre brasas de carbón vegetal hasta lograr piel dorada y carne jugosa.`;
     features = ["Carbón Vegetal Seleccionado", "Guasacaca Artesanal Diaria", "Hallaquitas Calientes", "Combos Familiares Económicos"];
@@ -4147,7 +4410,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("cachap") || catLower.includes("shaday") || catLower.includes("maiz")) {
+  } else if (archetype === "cachapa") {
     heroHeadline = `Cachapas de Maíz Tierno & Auténtico Sabor Criollo en ${name}`;
     heroSubtitle = `Maíz dulce tierno desgranado y molido en el día, doble queso de mano fresco de finca, cochino frito crujiente y pernil horneado.`;
     features = ["100% Maíz Tierno Dulce", "Doble Queso de Mano de Finca", "Cochino Frito Crujiente", "Mantequilla & Nata Artesanal"];
@@ -4200,7 +4463,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("sopa") || catLower.includes("hervido") || catLower.includes("angelica") || catLower.includes("pola") || catLower.includes("don rafa") || catLower.includes("sandra")) {
+  } else if (archetype === "soup") {
     heroHeadline = `Hervidos Criollos, Sopas al Caldero & Sabor Casero en ${name}`;
     heroSubtitle = `Caldos concentrados cocidos a fuego lento con verduras frescas del campo, carnes tiernas, cilantro cimarrón y arepitas asadas calientes.`;
     features = ["Caldo Concentrado a Fuego Lento", "Verduras Frescas Campesinas", "Arepitas Calientes al Budare", "Almuerzos Ejecutivos y Familiares"];
@@ -4253,7 +4516,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("paisa") || catLower.includes("portoncito")) {
+  } else if (archetype === "paisa") {
     heroHeadline = `Auténtica Gastronomía Colombiana & Sazón Paisa en ${name}`;
     heroSubtitle = `La verdadera bandeja paisa con chicharrón crocante de varios cortes, frijoles montañeros con garra, arepas con hogao y café de Colombia.`;
     features = ["Chicharrón Carnudo Crocante", "Frijoles Rojos Estofados", "Arepas Asadas con Hogao", "Porciones Monumentales"];
@@ -4306,7 +4569,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("ble") || catLower.includes("blé") || catLower.includes("croissant") || catLower.includes("boulangerie") || catLower.includes("anella") || catLower.includes("dolcezza")) {
+  } else if (archetype === "boulangerie") {
     heroHeadline = `Boulangerie Francesa, Pastelería Fina & Café de Especialidad en ${name}`;
     heroSubtitle = `Croissants de hojaldre puro con mantequilla de primera, panes de masa madre con corteza crujiente, repostería europea y café de altura.`;
     features = ["100% Mantequilla Pura de Granja", "Masa Madre con Fermentación Lenta", "Café de Especialidad 84+ Puntos", "Vitrina de Pastelería Europea Diaria"];
@@ -4359,7 +4622,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("garage") || catLower.includes("hamburguesa") || catLower.includes("burger") || catLower.includes("burguer") || catLower.includes("street") || catLower.includes("hot dog") || catLower.includes("hotdog")) {
+  } else if (archetype === "burger") {
     heroHeadline = `Hamburguesas Smash, Pepitos Gratinados & Street Food en ${name}`;
     heroSubtitle = `Carnes jugosas a la plancha, quesos fundidos en cascada, tocineta crujiente, papas cargadas y pepitos gigantes con las salsas de la casa.`;
     features = ["Carne 100% Res Molida al Día", "Pan Brioche de Papa Suave", "Gratinado de Quesos Fundidos", "Salsas Especiales de la Casa"];
@@ -4412,10 +4675,10 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("toneles") || catLower.includes("cuevas") || catLower.includes("tasca") || catLower.includes("gastrobar") || catLower.includes("cervecer") || catLower.includes("tapas") || catLower.includes("royal city")) {
-    heroHeadline = `Tasca Española Clásica, Tapeo de Altura & Vinos en ${name}`;
+  } else if (archetype === "tasca") {
+    heroHeadline = `Tasca Clásica, Tapeo de Altura & Coctelería en ${name}`;
     heroSubtitle = `Jamón ibérico curado, raciones calientes para compartir, tortillas españolas jugosas, ambiente bohemio tradicional y cervezas heladas.`;
-    features = ["Jamón Serrano Cortado al Momento", "Tapas Ibéricas Tradicionales", "Cava de Vinos Seleccionada", "Ambiente de Tasca Bohemio"];
+    features = ["Jamón Serrano Cortado al Momento", "Tapas Ibéricas Tradicionales", "Cava de Vinos & Cócteles", "Ambiente Bohemio y Musical"];
     offeringsList = [
       {
         id: `off-${slug}-1`,
@@ -4465,7 +4728,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("arabe") || catLower.includes("arabito") || catLower.includes("libanes") || catLower.includes("shawarma") || catLower.includes("chawarma") || catLower.includes("vagon") || catLower.includes("shanklish")) {
+  } else if (archetype === "arabic") {
     heroHeadline = `Auténtica Gastronomía Libanesa & Especialidades Árabes en ${name}`;
     heroSubtitle = `Shawarmas al spiedo vertical sazonados con especias de oriente, kibbeh crocante relleno de piñones, hummus sedoso y pan pita al horno.`;
     features = ["Spiedo Vertical Tradicional", "Recetas Familiares de Medio Oriente", "Tahini Puro de Sésamo", "Pan Pita Inflado al Momento"];
@@ -4518,7 +4781,60 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("grill") || catLower.includes("parrilla") || catLower.includes("steak") || catLower.includes("carne en vara") || catLower.includes("brasas") || catLower.includes("carbon") || catLower.includes("bunker") || catLower.includes("fogon") || catLower.includes("churrasc")) {
+  } else if (archetype === "churrasco") {
+    heroHeadline = `Churrasquería Brasileña, Rodizio & Cortes Nobles en ${name}`;
+    heroSubtitle = `Auténtica picanha sellada al espeto, cortes seleccionados servidos directamente de la espada a tu mesa, farofa crujiente y abacaxi glaseado.`;
+    features = ["Picanha al Espeto Tradicional", "Cortes Nobles a las Brasas", "Farofa & Pan de Queso Mineiro", "Abacaxi Asado con Canela"];
+    offeringsList = [
+      {
+        id: `off-${slug}-1`,
+        name: "Picanha Nobre Brasileña al Espeto con Sal Marina",
+        description: "Corte clásico brasileño con capa de grasa dorada y centro jugoso, servida con farofa tostada y vinagreta fresca",
+        price: 19.5,
+        category: "cocina",
+        image: dishPicanhaChurrasco,
+        isChefRecommendation: true,
+        pairsWellWith: [`off-${slug}-4`, `off-${slug}-5`],
+      },
+      {
+        id: `off-${slug}-2`,
+        name: "Rodizio Degustación de 6 Cortes a la Brasa",
+        description: "Picanha, bife ancho, costilla de res, pollo en tocino, chorizo parrillero y pão de queijo caliente",
+        price: 25.0,
+        category: "cocina",
+        image: dishParrilladaMixta,
+        isChefRecommendation: true,
+        pairsWellWith: [`off-${slug}-5`],
+      },
+      {
+        id: `off-${slug}-3`,
+        name: "Feijoada Completa & Arroz Brasileño con Farofa",
+        description: "Tradicional estofado de caraotas negras con cortes selectos de cerdo, arroz blanco suelto y farofa crujiente",
+        price: 12.5,
+        category: "cocina",
+        image: dishPuntaTrasera,
+        isChefRecommendation: false,
+      },
+      {
+        id: `off-${slug}-4`,
+        name: "Abacaxi Grelhado Caramelizado con Canela",
+        description: "Piña entera asada lentamente sobre las brasas con costra dorada de azúcar morena y canela",
+        price: 4.5,
+        category: "postres",
+        image: dishAbacaxiGrelhado,
+        isChefRecommendation: true,
+      },
+      {
+        id: `off-${slug}-5`,
+        name: "Caipirinha Clásica de Limón / Cerveza Helada",
+        description: "Cóctel brasileño preparado al momento con limón machacado e hielo cristalino",
+        price: 4.0,
+        category: "bebidas",
+        image: cervezaSoleraImg,
+        isChefRecommendation: false,
+      },
+    ];
+  } else if (archetype === "grill") {
     heroHeadline = `Cortes Prime Madurados & Asados a las Brasas en ${name}`;
     heroSubtitle = `Punta trasera tierna sellada al carbón con sal marina gruesa, solomo de cuerito, chorizos ahumados artesanalmente y yuca suave con guasacaca.`;
     features = ["Cortes Prime Madurados", "Leña de Quebracho y Carbón Noble", "Guasacaca Casera con Aguacate", "Parrillas para Compartir"];
@@ -4571,7 +4887,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("pastelito") || catLower.includes("san blas") || catLower.includes("criollos")) {
+  } else if (archetype === "arepa") {
     heroHeadline = `Arepas al Budare, Empanadas Crujientes & Desayunos Criollos en ${name}`;
     heroSubtitle = `Arepas calientes resueltas con masa fresca, reina pepiada con aguacate cremoso, carne mechada jugosa, queso amarillo y empanadas doradas al momento.`;
     features = ["Masa 100% Maíz al Momento", "Rellenos Resueltos de Primera", "Salsas de Ajo y Guasacaca", "Desayunos y Cenas Criollas"];
@@ -4589,7 +4905,7 @@ export function createBusinessFromGmbData(data: {
       {
         id: `off-${slug}-2`,
         name: "Arepa Pelúa con Carne Mechada y Queso Amarillo",
-        description: "Carne de res guisada lentamente con sofrito criollo criollo, bañada con queso amarillo gouda madurado rallado",
+        description: "Carne de res guisada lentamente con sofrito criollo, bañada con queso amarillo gouda madurado rallado",
         price: 5.0,
         category: "cocina",
         image: dishParrilladaMixta,
@@ -4624,7 +4940,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("smoke") || catLower.includes("gabo") || catLower.includes("brisket") || catLower.includes("ahumado")) {
+  } else if (archetype === "smokehouse") {
     heroHeadline = `Auténtico Smokehouse & Carnes Ahumadas al Quebracho en ${name}`;
     heroSubtitle = `Brisket de res ahumado por 12 horas a baja temperatura, costillas de cerdo tiernas bañadas en salsa BBQ artesanal y pulled pork en pan brioche suave.`;
     features = ["Ahumado Lento con Leña de Quebracho", "Cortes Prime Seleccionados", "Salsas BBQ de la Casa", "Cervezas Frías y Artesanales"];
@@ -4677,7 +4993,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("churro") || catLower.includes("sweet") || catLower.includes("cake") || catLower.includes("delike") || catLower.includes("antojo")) {
+  } else if (archetype === "churros") {
     heroHeadline = `Churros Crujientes, Tortas de Diseño & Antojos Dulces en ${name}`;
     heroSubtitle = `Churros dorados al momento espolvoreados con azúcar y canela, rellenos de Nutella y arequipe, marquesas húmedas y repostería artesanal.`;
     features = ["Churros Fritos al Momento", "Nutella Original & Arequipe", "Tortas Húmedas Artesanales", "Café & Malteadas Espesas"];
@@ -4730,7 +5046,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("perro")) {
+  } else if (archetype === "perros") {
     heroHeadline = `Perros Calientes Tradicionales, Pepitos & Sabor Callejero en ${name}`;
     heroSubtitle = `El auténtico perro caliente venezolano con salchicha jugosa, papitas crujientes, cebolla, repollo y montaña de queso blanco rallado.`;
     features = ["Pan Extra Suave al Vapor", "Salsas Especiales de la Casa", "Queso Blanco Rallado Abundante", "Servicio Rápido por WhatsApp"];
@@ -4783,7 +5099,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("chino") || catLower.includes("china") || catLower.includes("wok") || catLower.includes("panda") || catLower.includes("lila su") || catLower.includes("canton")) {
+  } else if (archetype === "chinese") {
     heroHeadline = `Gastronomía China Cantonesa Tradicional & Especialidades Wok en ${name}`;
     heroSubtitle = `Arroz frito especial al fuego vivo del wok, costillitas sal y pimienta crocantes, lumpias doradas y pollo agridulce con piña.`;
     features = ["Fuego Vivo de Wok Tradicional", "Ingredientes y Especias de Cantón", "Porciones Familiares Abundantes", "Delivery Rápido por WhatsApp"];
@@ -4836,7 +5152,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("chocolat") || catLower.includes("sarrapia")) {
+  } else if (archetype === "chocolate") {
     heroHeadline = `Chocolatería Fina de Origen & Bombones Artesanales en ${name}`;
     heroSubtitle = `Cacao venezolano seleccionado bean-to-bar, bombones rellenos de frutos tropicales, tabletas gourmet y repostería intensa de chocolate.`;
     features = ["Cacao Venezolano de Origen", "Bombones Pintados a Mano", "Cajas de Regalo Corporativas", "Pedidos Directos por WhatsApp"];
@@ -4888,7 +5204,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("helad") || catLower.includes("congelado") || catLower.includes("palet") || catLower.includes("yogurt") || catLower.includes("gelat") || catLower.includes("amorino") || catLower.includes("bacci") || catLower.includes("cream") || catLower.includes("malteada") || catLower.includes("frappe") || catLower.includes("frappé")) {
+  } else if (archetype === "icecream") {
     heroHeadline = `Heladería Artesanal, Gelatos & Malteadas en ${name}`;
     heroSubtitle = `Cremosos helados artesanales elaborados diariamente, barquillas crocantes recién hechas, frappés de fruta natural y malteadas espesas.`;
     features = ["Helados Cremosos del Día", "Frutas Naturales Seleccionadas", "Waffles & Barquillas Frescas", "Delivery en Empaque Térmico"];
@@ -4940,7 +5256,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("panader") || catLower.includes("pasteler") || catLower.includes("reposter") || catLower.includes("bakery") || catLower.includes("poncake") || catLower.includes("cake") || catLower.includes("azucar") || catLower.includes("azúcar") || catLower.includes("dolce") || catLower.includes("cookie") || catLower.includes("gallet") || catLower.includes("chip roca") || catLower.includes("postre") || catLower.includes("merendero")) {
+  } else if (archetype === "bakery") {
     heroHeadline = `Panadería Artesanal, Pastelería Fina & Tortas de Autor en ${name}`;
     heroSubtitle = `Pan recién salido del horno cada mañana, cachitos hojaldrados, tortas húmedas por encargo, galletas gourmet y café recién colado.`;
     features = ["Horneado Fresco Todo el Día", "Tortas Personalizadas por Encargo", "Ingredientes de Primera Calidad", "Pedidos Express por WhatsApp"];
@@ -4993,7 +5309,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("bodegon") || catLower.includes("bodegón") || catLower.includes("minimarket") || catLower.includes("lacteo") || catLower.includes("lácteo") || catLower.includes("fitness") || catLower.includes("natural world") || catLower.includes("deli prestigio") || catLower.includes("doctor agua")) {
+  } else if (archetype === "bodegon") {
     heroHeadline = `Bodegón Gourmet, Delicatessen & Selección Fresca en ${name}`;
     heroSubtitle = `Tablas de quesos y charcutería fina, productos importados, opciones saludables para tu día y bebidas frías listas para llevar o recibir por delivery.`;
     features = ["Charcutería y Quesos Selectos", "Opciones Saludables y Snacks Fit", "Bebidas y Licores Seleccionados", "Entrega Rápida por WhatsApp"];
@@ -5045,7 +5361,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("cafe") || catLower.includes("café") || catLower.includes("coffee") || catLower.includes("bistro") || catLower.includes("wrap") || catLower.includes("lunch") || catLower.includes("quiznos") || catLower.includes("boca")) {
+  } else if (archetype === "cafe") {
     heroHeadline = `Café de Especialidad, Lunchería & Sándwiches de Autor en ${name}`;
     heroSubtitle = `Desayunos recién preparados, sándwiches tostados al horno con quesos fundidos, wraps frescos, sopas del día y espresso de granos seleccionados.`;
     features = ["Café Venezolano de Altura", "Sándwiches Tostados al Momento", "Desayunos y Almuerzos Rápidos", "Delivery & Pickup Inmediato"];
@@ -5097,7 +5413,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("buffet") || catLower.includes("eventos") || catLower.includes("feria") || catLower.includes("cocinarte")) {
+  } else if (archetype === "buffet") {
     heroHeadline = `Buffet Gastronómico, Eventos & Catering Corporativo en ${name}`;
     heroSubtitle = `Menús ejecutivos diarios, bandejas de pasapalos para celebraciones, estaciones en vivo y atención integral para eventos familiares y empresariales.`;
     features = ["Almuerzos Ejecutivos por Peso o Plato", "Bandejas de Pasapalos y Banquetes", "Menús Corporativos Personalizados", "Cotizaciones Rápidas por WhatsApp"];
@@ -5149,7 +5465,7 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
-  } else if (catLower.includes("mexican") || catLower.includes("taco") || catLower.includes("tequila") || catLower.includes("fonda") || catLower.includes("frida")) {
+  } else if (archetype === "mexican") {
     heroHeadline = `Auténtica Cocina Mexicana, Tacos & Antojitos en ${name}`;
     heroSubtitle = `Tacos al pastor y de birria recién salidos del comal, quesadillas gratinadas, guacamole fresco preparado al momento y coctelería agave.`;
     features = ["Tortillas Artesanales al Comal", "Salsas Tatemadas de la Casa", "Guacamole Fresco del Día", "Margaritas & Antojitos"];
@@ -5202,6 +5518,112 @@ export function createBusinessFromGmbData(data: {
         isChefRecommendation: false,
       },
     ];
+  } else if (archetype === "cevicheria") {
+    heroHeadline = `Cevichería Marina, Leche de Tigre & Frutos del Mar en ${name}`;
+    heroSubtitle = `Pesca fresca del día marinada al momento en limón sutil, ají limo aromático, chicharrón de calamar crocante y arroces norteños.`;
+    features = ["Pesca Fresca del Día", "Leche de Tigre al Momento", "Jaleas y Chicharrones Crocantes", "Delivery Rápido por WhatsApp"];
+    offeringsList = [
+      {
+        id: `off-${slug}-1`,
+        name: "Ceviche Clásico de Pescado del Día con Camote & Cancha",
+        description: "Cubos de pesca blanca fresca marinados en limón recién exprimido, ají limo, cilantro, cebolla morada, choclo tierno, camote glaseado y cancha chullpi",
+        price: 11.5,
+        category: "cocina",
+        image: dishPaellaMariscos,
+        isChefRecommendation: true,
+        pairsWellWith: [`off-${slug}-4`, `off-${slug}-5`],
+      },
+      {
+        id: `off-${slug}-2`,
+        name: "Jalea Mixta Marina Crocante con Zarza Criolla",
+        description: "Chicharrón crujiente de pescado, calamar y langostinos sobre yuca dorada con zarza criolla fresca y salsa tártara de la casa",
+        price: 14.5,
+        category: "cocina",
+        image: heroSpaPaella,
+        isChefRecommendation: true,
+        pairsWellWith: [`off-${slug}-5`],
+      },
+      {
+        id: `off-${slug}-3`,
+        name: "Arroz con Mariscos Flameado al Estilo Norteño",
+        description: "Arroz graneado salteado en pasta de ají amarillo y coral de camarón con langostinos, pulpo, conchas y calamares",
+        price: 13.0,
+        category: "cocina",
+        image: dishPaellaMariscos,
+        isChefRecommendation: false,
+      },
+      {
+        id: `off-${slug}-4`,
+        name: "Suspiro a la Limeña con Merengue al Oporto",
+        description: "Manjar blanco artesanal sedoso coronado con merengue italiano suave y toque de canela en polvo",
+        price: 4.5,
+        category: "postres",
+        image: dishQuesilloVenezolano,
+        isChefRecommendation: true,
+      },
+      {
+        id: `off-${slug}-5`,
+        name: "Jarra de Chicha Morada Artesanal Bien Helada",
+        description: "Maíz morado hervido lentamente con piña, membrillo, canela, clavo de olor y toque de limón fresco",
+        price: 3.5,
+        category: "bebidas",
+        image: cervezaSoleraImg,
+        isChefRecommendation: false,
+      },
+    ];
+  } else if (archetype === "criollo") {
+    heroHeadline = `Auténtica Cocina Criolla, Picantería & Sazón Tradicional en ${name}`;
+    heroSubtitle = `Lomo saltado flameado al wok, ají de gallina tradicional, anticuchos a la parrilla y platos campestres preparados con recetas de casa.`;
+    features = ["Sazón Criolla Tradicional", "Salteados al Fuego Vivo del Wok", "Almuerzos y Combos Familiares", "Pedidos Directos por WhatsApp"];
+    offeringsList = [
+      {
+        id: `off-${slug}-1`,
+        name: "Lomo Saltado Clásico al Wok con Papas Doradas",
+        description: "Trozos de lomo fino flameados al wok con cebolla roja, tomate fresco, sillao y vinagre, servido con arroz graneado y papas amarillas crocantes",
+        price: 12.0,
+        category: "cocina",
+        image: dishPuntaTrasera,
+        isChefRecommendation: true,
+        pairsWellWith: [`off-${slug}-4`, `off-${slug}-5`],
+      },
+      {
+        id: `off-${slug}-2`,
+        name: "Ají de Gallina Tradicional sobre Papa Amarilla",
+        description: "Pechuga deshilachada en salsa cremosa de ají amarillo, nueces y queso parmesano, acompañada de arroz blanco, huevo y aceitunas",
+        price: 9.5,
+        category: "cocina",
+        image: dishRisottoPorcini,
+        isChefRecommendation: true,
+        pairsWellWith: [`off-${slug}-5`],
+      },
+      {
+        id: `off-${slug}-3`,
+        name: "Anticuchos a la Parrilla con Choclo & Salsa de Rocoto",
+        description: "Brochetas marinadas en ají panca y comino asadas al carbón, servidas con papa dorada, choclo desgranado y crema de rocoto",
+        price: 8.5,
+        category: "cocina",
+        image: dishParrilladaMixta,
+        isChefRecommendation: false,
+      },
+      {
+        id: `off-${slug}-4`,
+        name: "Mazamorra Morada & Arroz con Leche Clásico",
+        description: "Combinación tradicional tibia espolvoreada con canela molida y frutas secas",
+        price: 4.0,
+        category: "postres",
+        image: dishQuesilloVenezolano,
+        isChefRecommendation: true,
+      },
+      {
+        id: `off-${slug}-5`,
+        name: "Chicha Morada Tradicional o Limonada de Hierbaluisa",
+        description: "Preparada al día con ingredientes naturales y servida bien fría",
+        price: 3.0,
+        category: "bebidas",
+        image: cervezaPolarImg,
+        isChefRecommendation: false,
+      },
+    ];
   } else {
     // Default High-End Culinary Offering
     heroHeadline = `Alta Gastronomía & Servicio de Primera en ${name}`;
@@ -5224,15 +5646,15 @@ export function createBusinessFromGmbData(data: {
         description: "Receta tradicional perfeccionada con guarnición especial de la casa y salsa reducción de autor",
         price: 13.5,
         category: "cocina",
-        image: dishPaellaMariscos,
+        image: dishParrilladaMixta,
         isChefRecommendation: true,
         pairsWellWith: [`off-${slug}-5`],
       },
       {
         id: `off-${slug}-3`,
-        name: "Entrada Gourmet para Compartir",
-        description: "Bocados crujientes con contrastes de sabores y aderezo especial para iniciar la experiencia gastronómica",
-        price: 8.5,
+        name: "Corte Sellado con Vegetales Asados y Guasacaca",
+        description: "Preparación a punto exacto acompañada de vegetales salteados al ajillo y crema fresca de la casa",
+        price: 11.5,
         category: "cocina",
         image: dishPuntaTrasera,
         isChefRecommendation: false,
@@ -5267,17 +5689,45 @@ export function createBusinessFromGmbData(data: {
   } else if (detectedCity.includes("Bolívar") || detectedCity.includes("Puerto Ordaz")) {
     defaultPhone = "584249147877";
     defaultDisplay = "+58 424 914 7877";
+  } else if (detectedCity.toLowerCase().includes("perú") || detectedCity.toLowerCase().includes("peru")) {
+    defaultPhone = "51999000000";
+    defaultDisplay = "+51 999 000 000";
   }
-  const cleanPhone = (data.phone || defaultPhone).replace(/[^\d]/g, "");
-  const normalizedPhone = cleanPhone.startsWith("58") ? cleanPhone : `58${cleanPhone.replace(/^0/, "")}`;
+  const rawPhoneStr = (data.phone || defaultPhone).trim();
+  const cleanPhone = rawPhoneStr.replace(/[^\d]/g, "");
+  const lowerCityForPhone = detectedCity.toLowerCase();
+  const isPeruCity = lowerCityForPhone.includes("perú") || lowerCityForPhone.includes("peru");
+  const isEcuadorCity =
+    lowerCityForPhone.includes("ecuador") ||
+    lowerCityForPhone.includes("quito") ||
+    lowerCityForPhone.includes("guayaquil") ||
+    lowerCityForPhone.includes("cumbay") ||
+    lowerCityForPhone.includes("cuenca") ||
+    lowerCityForPhone.includes("otavalo") ||
+    lowerCityForPhone.includes("riobamba");
+  let normalizedPhone: string;
+  if (
+    rawPhoneStr.startsWith("+") ||
+    cleanPhone.startsWith("58") ||
+    (isPeruCity && cleanPhone.startsWith("51")) ||
+    (isEcuadorCity && cleanPhone.startsWith("593"))
+  ) {
+    normalizedPhone = cleanPhone;
+  } else if (isPeruCity) {
+    normalizedPhone = `51${cleanPhone.replace(/^0+/, "")}`;
+  } else if (isEcuadorCity) {
+    normalizedPhone = `593${cleanPhone.replace(/^0+/, "")}`;
+  } else {
+    normalizedPhone = `58${cleanPhone.replace(/^0/, "")}`;
+  }
   const formattedDisplayPhone =
     data.phone && data.phone.trim()
       ? data.phone.trim()
       : defaultDisplay;
 
-  // Generate authentic GMB reviews tailored to cuisine
+  // Authentic GMB reviews strictly matching the resolved archetype
   let generatedReviews: BusinessProfile["reviews"] = [];
-  if (catLower.includes("pizza") || catLower.includes("ital") || catLower.includes("pasta") || catLower.includes("nonna") || catLower.includes("mozzarella") || catLower.includes("mario") || catLower.includes("prebo")) {
+  if (archetype === "pizza") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5296,7 +5746,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 2 semanas",
       },
     ];
-  } else if (catLower.includes("sushi") || catLower.includes("poke") || catLower.includes("tokio") || catLower.includes("bonsai") || catLower.includes("nikkei") || catLower.includes("ramen") || catLower.includes("cebich")) {
+  } else if (archetype === "sushi") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5315,7 +5765,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 1 semana",
       },
     ];
-  } else if (catLower.includes("paella") || catLower.includes("galicia") || catLower.includes("rias") || catLower.includes("galeon") || catLower.includes("marisco") || catLower.includes("pescad")) {
+  } else if (archetype === "paella") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5334,7 +5784,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 3 semanas",
       },
     ];
-  } else if (catLower.includes("pollo") || catLower.includes("chicken") || catLower.includes("alitas") || catLower.includes("wings") || catLower.includes("poyo")) {
+  } else if (archetype === "pollo") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5353,7 +5803,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 2 semanas",
       },
     ];
-  } else if (catLower.includes("cachap") || catLower.includes("shaday") || catLower.includes("maiz") || catLower.includes("chicharron")) {
+  } else if (archetype === "cachapa") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5372,7 +5822,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 1 semana",
       },
     ];
-  } else if (catLower.includes("sopa") || catLower.includes("hervido") || catLower.includes("angelica") || catLower.includes("pola") || catLower.includes("don rafa") || catLower.includes("sandra")) {
+  } else if (archetype === "soup") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5391,7 +5841,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 2 semanas",
       },
     ];
-  } else if (catLower.includes("paisa") || catLower.includes("portoncito")) {
+  } else if (archetype === "paisa") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5410,7 +5860,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 2 semanas",
       },
     ];
-  } else if (catLower.includes("ble") || catLower.includes("blé") || catLower.includes("croissant") || catLower.includes("boulangerie") || catLower.includes("anella") || catLower.includes("dolcezza")) {
+  } else if (archetype === "boulangerie") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5429,7 +5879,26 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 1 semana",
       },
     ];
-  } else if (catLower.includes("grill") || catLower.includes("parrilla") || catLower.includes("steak") || catLower.includes("carne en vara") || catLower.includes("brasas") || catLower.includes("carbon") || catLower.includes("bunker") || catLower.includes("fogon") || catLower.includes("churrasc") || catLower.includes("meson") || catLower.includes("rodeo")) {
+  } else if (archetype === "churrasco") {
+    generatedReviews = [
+      {
+        id: `rev-${slug}-1`,
+        author: "Rafael Barbosa",
+        rating: 5,
+        isLocalGuide: true,
+        text: "La picanha al espeto tiene el punto rojo exacto y el borde dorado con sal gruesa es espectacular. La farofa tostada y el abacaxi grelhado con canela son obligatorios.",
+        relativeTime: "Hace 4 días",
+      },
+      {
+        id: `rev-${slug}-2`,
+        author: "Verónica Duarte",
+        rating: 5,
+        isLocalGuide: false,
+        text: "Atención al estilo brasileño auténtico y cortes súper jugosos directo a la mesa. Excelente experiencia para ir en familia.",
+        relativeTime: "Hace 2 semanas",
+      },
+    ];
+  } else if (archetype === "grill") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5448,7 +5917,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 2 semanas",
       },
     ];
-  } else if (catLower.includes("mostritos") || catLower.includes("aquefrank") || catLower.includes("popochorronitas") || catLower.includes("hangar") || catLower.includes("garage") || catLower.includes("buguer") || catLower.includes("burger") || catLower.includes("burguer") || catLower.includes("hamburguesa") || catLower.includes("street") || catLower.includes("hot dog") || catLower.includes("hotdog")) {
+  } else if (archetype === "burger") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5467,7 +5936,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 1 semana",
       },
     ];
-  } else if (catLower.includes("arabe") || catLower.includes("libanes") || catLower.includes("shawarma") || catLower.includes("chawarma") || catLower.includes("beirut")) {
+  } else if (archetype === "arabic") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5486,7 +5955,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 1 semana",
       },
     ];
-  } else if (catLower.includes("arepa") || catLower.includes("tito") || catLower.includes("empanada") || catLower.includes("pastelito") || catLower.includes("san blas") || catLower.includes("criollos")) {
+  } else if (archetype === "arepa") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5505,7 +5974,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 1 semana",
       },
     ];
-  } else if (catLower.includes("smoke") || catLower.includes("gabo") || catLower.includes("brisket")) {
+  } else if (archetype === "smokehouse") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5524,7 +5993,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 2 semanas",
       },
     ];
-  } else if (catLower.includes("churro") || catLower.includes("sweet") || catLower.includes("cake") || catLower.includes("delike") || catLower.includes("antojo")) {
+  } else if (archetype === "churros") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5543,7 +6012,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 1 semana",
       },
     ];
-  } else if (catLower.includes("perro")) {
+  } else if (archetype === "perros") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5562,7 +6031,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 5 días",
       },
     ];
-  } else if (catLower.includes("chino") || catLower.includes("china") || catLower.includes("wok") || catLower.includes("lila su") || catLower.includes("canton")) {
+  } else if (archetype === "chinese") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5581,7 +6050,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 2 semanas",
       },
     ];
-  } else if (catLower.includes("toneles") || catLower.includes("chaguaramos") || catLower.includes("bella estrella") || catLower.includes("beverly") || catLower.includes("rancho nuevo") || catLower.includes("tasca") || catLower.includes("gastrobar") || catLower.includes("cervecer") || catLower.includes("tapas")) {
+  } else if (archetype === "tasca") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5600,7 +6069,7 @@ export function createBusinessFromGmbData(data: {
         relativeTime: "Hace 2 semanas",
       },
     ];
-  } else if (catLower.includes("mexican") || catLower.includes("taco") || catLower.includes("tequila") || catLower.includes("fonda") || catLower.includes("frida")) {
+  } else if (archetype === "mexican") {
     generatedReviews = [
       {
         id: `rev-${slug}-1`,
@@ -5617,6 +6086,158 @@ export function createBusinessFromGmbData(data: {
         isLocalGuide: false,
         text: "Excelente sabor mexicano auténtico. Los nachos supremos alcanzan súper bien para compartir y la atención por WhatsApp fue rapidísima.",
         relativeTime: "Hace 1 semana",
+      },
+    ];
+  } else if (archetype === "bodegon") {
+    generatedReviews = [
+      {
+        id: `rev-${slug}-1`,
+        author: "Claudia Visconti",
+        rating: 5,
+        isLocalGuide: true,
+        text: "Excelente selección de quesos madurados, jamón serrano y opciones saludables. Todo llega súper fresco y bien empacado cuando pides por WhatsApp.",
+        relativeTime: "Hace 3 días",
+      },
+      {
+        id: `rev-${slug}-2`,
+        author: "Miguel Ángel Tovar",
+        rating: 5,
+        isLocalGuide: false,
+        text: "Los bowls proteicos y el sándwich de pavo al pesto son deliciosos. Gran variedad de productos selectos y atención de primera.",
+        relativeTime: "Hace 1 semana",
+      },
+    ];
+  } else if (archetype === "chocolate") {
+    generatedReviews = [
+      {
+        id: `rev-${slug}-1`,
+        author: "Patricia Urdaneta",
+        rating: 5,
+        isLocalGuide: true,
+        text: "Los bombones artesanales de cacao venezolano son una joya y la tableta con sarrapia tiene un aroma inolvidable. Ideal para regalar o darse un gusto.",
+        relativeTime: "Hace 4 días",
+      },
+      {
+        id: `rev-${slug}-2`,
+        author: "Luis Fernando Arocha",
+        rating: 5,
+        isLocalGuide: false,
+        text: "El chocolate caliente espeso y la marquesa belga son pura indulgencia. Calidad excepcional en cada detalle.",
+        relativeTime: "Hace 2 semanas",
+      },
+    ];
+  } else if (archetype === "icecream") {
+    generatedReviews = [
+      {
+        id: `rev-${slug}-1`,
+        author: "Oriana Delgado",
+        rating: 5,
+        isLocalGuide: true,
+        text: "Helados artesanales súper cremosos y con sabores naturales de verdad. Los waffles tibios con helado y frutas son espectaculares.",
+        relativeTime: "Hace 2 días",
+      },
+      {
+        id: `rev-${slug}-2`,
+        author: "Javier Zerpa",
+        rating: 5,
+        isLocalGuide: false,
+        text: "Las malteadas espesas y los frappés de fruta natural siempre salvan la tarde. Excelente presentación incluso en delivery.",
+        relativeTime: "Hace 1 semana",
+      },
+    ];
+  } else if (archetype === "bakery") {
+    generatedReviews = [
+      {
+        id: `rev-${slug}-1`,
+        author: "Beatriz Peña",
+        rating: 5,
+        isLocalGuide: true,
+        text: "Pan recién horneado todo el día y los cachitos salen calienticos de la bandeja. La torta húmeda de chocolate con arequipe es imperdible.",
+        relativeTime: "Hace 3 días",
+      },
+      {
+        id: `rev-${slug}-2`,
+        author: "Oscar Darío Márquez",
+        rating: 5,
+        isLocalGuide: false,
+        text: "Excelente panadería y pastelería. Las galletas estilo New York y el cappuccino cremoso hacen de cualquier mañana un diez.",
+        relativeTime: "Hace 1 semana",
+      },
+    ];
+  } else if (archetype === "cafe") {
+    generatedReviews = [
+      {
+        id: `rev-${slug}-1`,
+        author: "Ana Sofía Briceño",
+        rating: 5,
+        isLocalGuide: true,
+        text: "El café de especialidad tiene un aroma increíble y los sándwiches tostados al horno salen crujientes y generosos. Súper rápido para desayunar o almorzar.",
+        relativeTime: "Hace 3 días",
+      },
+      {
+        id: `rev-${slug}-2`,
+        author: "Tomás Villalobos",
+        rating: 5,
+        isLocalGuide: false,
+        text: "El Club House y el wrap César nunca fallan. Buen ambiente, atención amable y el iced latte es de los mejores de la zona.",
+        relativeTime: "Hace 1 semana",
+      },
+    ];
+  } else if (archetype === "buffet") {
+    generatedReviews = [
+      {
+        id: `rev-${slug}-1`,
+        author: "Lic. Mariana Fuentes",
+        rating: 5,
+        isLocalGuide: true,
+        text: "Variedad impecable en el menú ejecutivo diario y las bandejas de pasapalos para eventos corporativos siempre llegan puntuales y frescas.",
+        relativeTime: "Hace 4 días",
+      },
+      {
+        id: `rev-${slug}-2`,
+        author: "Ricardo Quintero",
+        rating: 5,
+        isLocalGuide: false,
+        text: "Sazón casera con presentación de catering profesional. Excelente opción tanto para el almuerzo del día como para celebraciones.",
+        relativeTime: "Hace 2 semanas",
+      },
+    ];
+  } else if (archetype === "cevicheria") {
+    generatedReviews = [
+      {
+        id: `rev-${slug}-1`,
+        author: "Renzo Paredes",
+        rating: 5,
+        isLocalGuide: true,
+        text: "El ceviche clásico tiene la acidez justa del limón recién exprimido y el pescado súper fresco del día. La jalea mixta llegó crocante y con buena zarza criolla.",
+        relativeTime: "Hace 3 días",
+      },
+      {
+        id: `rev-${slug}-2`,
+        author: "Fiorella Quispe",
+        rating: 5,
+        isLocalGuide: false,
+        text: "El arroz con mariscos es abundante y muy bien sazonado. Pedir por WhatsApp fue rapidísimo y la chicha morada artesanal estaba heladita.",
+        relativeTime: "Hace 1 semana",
+      },
+    ];
+  } else if (archetype === "criollo") {
+    generatedReviews = [
+      {
+        id: `rev-${slug}-1`,
+        author: "Diego Mendoza",
+        rating: 5,
+        isLocalGuide: true,
+        text: "El lomo saltado tiene el verdadero sabor ahumado al wok y las papas vienen doraditas. El ají de gallina sabe exactamente a receta tradicional de casa.",
+        relativeTime: "Hace 4 días",
+      },
+      {
+        id: `rev-${slug}-2`,
+        author: "Luciana Huamán",
+        rating: 5,
+        isLocalGuide: false,
+        text: "Excelente sazón criolla y porciones generosas. Los anticuchos estuvieron jugosos con su crema de rocoto en el punto exacto.",
+        relativeTime: "Hace 2 semanas",
       },
     ];
   } else {

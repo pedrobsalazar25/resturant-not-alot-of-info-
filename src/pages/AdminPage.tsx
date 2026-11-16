@@ -21,6 +21,9 @@ import {
   Download,
   Table2,
   Globe,
+  Landmark,
+  Tag,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useBusiness, type PolishedCopyPatch } from "@/context/BusinessContext";
@@ -29,14 +32,40 @@ import {
   DEFAULT_PRODUCTION_DOMAIN,
   HEADING_FONT_OPTIONS,
   REGION_TAB_DEFS,
+  COUNTRY_TAB_DEFS,
+  CUISINE_TAB_DEFS,
   applyStoredHeadingFont,
   setHeadingFontPreference,
   buildClientMicrositeUrl,
   normalizeBaseDomain,
+  matchesCountry,
   matchesRegion,
+  resolveCuisineGroup,
+  getDistrictName,
   getCityBadge,
+  type CountryFilter,
   type RegionFilter,
+  type CuisineFilter,
 } from "@/lib/adminConfig";
+import {
+  DEFAULT_PAGO_MOVIL_CREDENTIALS,
+  DEFAULT_TRANSFERENCIA_CREDENTIALS,
+  DEFAULT_ZELLE_CREDENTIALS,
+  deletePromoCode,
+  getPagoMovilCredentials,
+  getPromoCodesForBusiness,
+  getTransferenciaCredentials,
+  getZelleCredentials,
+  resetPagoMovilOverride,
+  resetTransferenciaOverride,
+  resetZelleOverride,
+  savePagoMovilOverride,
+  savePromoCode,
+  saveTransferenciaOverride,
+  saveZelleOverride,
+  togglePromoCodeActive,
+  type PromoCodeRule,
+} from "@/lib/checkoutConfig";
 
 const PAGE_SIZE = 30;
 const SESSION_STORAGE_TOUR_KEY = "wapedido_welcome_tour_dismissed_v1";
@@ -57,7 +86,11 @@ export default function AdminPage() {
 
   const [selectedSlug, setSelectedSlug] = useState<string>(activeBusiness.slug);
   const [bizSearch, setBizSearch] = useState("");
+  const [countryFilter, setCountryFilter] = useState<CountryFilter>("all");
   const [regionFilter, setRegionFilter] = useState<RegionFilter>("all");
+  const [districtFilter, setDistrictFilter] = useState<string>("all");
+  const [cuisineFilter, setCuisineFilter] = useState<CuisineFilter>("all");
+  const [qualityFilter, setQualityFilter] = useState<"all" | "with-address" | "polished">("all");
   const [currentPage, setCurrentPage] = useState(1);
 
   const [activeFont, setActiveFont] = useState<string>(() => applyStoredHeadingFont());
@@ -84,6 +117,37 @@ export default function AdminPage() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
 
+  // Per-restaurant Payment Settings (Pago Móvil, Transferencia, Zelle) & Promo Codes states
+  const [adminPaymentTab, setAdminPaymentTab] = useState<"pago-movil" | "transferencia" | "zelle">(
+    "pago-movil"
+  );
+  const [pmBank, setPmBank] = useState(DEFAULT_PAGO_MOVIL_CREDENTIALS.bank);
+  const [pmIdNumber, setPmIdNumber] = useState(DEFAULT_PAGO_MOVIL_CREDENTIALS.idNumber);
+  const [pmPhone, setPmPhone] = useState(DEFAULT_PAGO_MOVIL_CREDENTIALS.phone);
+  const [pmIsCustom, setPmIsCustom] = useState(false);
+
+  const [trBank, setTrBank] = useState(DEFAULT_TRANSFERENCIA_CREDENTIALS.bank);
+  const [trAccountType, setTrAccountType] = useState(DEFAULT_TRANSFERENCIA_CREDENTIALS.accountType);
+  const [trAccountNumber, setTrAccountNumber] = useState(
+    DEFAULT_TRANSFERENCIA_CREDENTIALS.accountNumber
+  );
+  const [trIdNumber, setTrIdNumber] = useState(DEFAULT_TRANSFERENCIA_CREDENTIALS.idNumber);
+  const [trBeneficiary, setTrBeneficiary] = useState(
+    DEFAULT_TRANSFERENCIA_CREDENTIALS.beneficiaryName
+  );
+  const [trIsCustom, setTrIsCustom] = useState(false);
+
+  const [zelleEmail, setZelleEmail] = useState(DEFAULT_ZELLE_CREDENTIALS.email);
+  const [zelleHolder, setZelleHolder] = useState(DEFAULT_ZELLE_CREDENTIALS.accountHolder);
+  const [zelleBank, setZelleBank] = useState(DEFAULT_ZELLE_CREDENTIALS.bankName);
+  const [zelleIsCustom, setZelleIsCustom] = useState(false);
+
+  const [promoListVersion, setPromoListVersion] = useState(0);
+  const [newPromoCode, setNewPromoCode] = useState("");
+  const [newPromoType, setNewPromoType] = useState<"percent" | "fixed">("percent");
+  const [newPromoValue, setNewPromoValue] = useState("10");
+  const [newPromoScope, setNewPromoScope] = useState<"local" | "all">("local");
+
   const inspectedBusiness = useMemo(
     () => businesses.find((b) => b.slug === selectedSlug) || activeBusiness,
     [businesses, selectedSlug, activeBusiness]
@@ -91,17 +155,106 @@ export default function AdminPage() {
 
   const inspectedIsPolished = isBusinessPolished(inspectedBusiness.slug);
 
-  const regionTabs = useMemo(() => {
-    return REGION_TAB_DEFS.map((d) => ({
+  useEffect(() => {
+    const pm = getPagoMovilCredentials(inspectedBusiness.slug);
+    setPmBank(pm.bank);
+    setPmIdNumber(pm.idNumber);
+    setPmPhone(pm.phone);
+    setPmIsCustom(pm.isCustom);
+
+    const tr = getTransferenciaCredentials(inspectedBusiness.slug);
+    setTrBank(tr.bank);
+    setTrAccountType(tr.accountType);
+    setTrAccountNumber(tr.accountNumber);
+    setTrIdNumber(tr.idNumber);
+    setTrBeneficiary(tr.beneficiaryName);
+    setTrIsCustom(tr.isCustom);
+
+    const ze = getZelleCredentials(inspectedBusiness.slug);
+    setZelleEmail(ze.email);
+    setZelleHolder(ze.accountHolder);
+    setZelleBank(ze.bankName);
+    setZelleIsCustom(ze.isCustom);
+  }, [inspectedBusiness.slug]);
+
+  const inspectedPromoCodes: PromoCodeRule[] = useMemo(
+    () => getPromoCodesForBusiness(inspectedBusiness.slug),
+    [inspectedBusiness.slug, promoListVersion]
+  );
+
+  const countryTabs = useMemo(() => {
+    return COUNTRY_TAB_DEFS.map((d) => ({
       ...d,
-      count: businesses.filter((b) => matchesRegion(b.city, b.source, d.id)).length,
+      count: businesses.filter((b) => matchesCountry(b.city, b.source, d.id)).length,
     }));
   }, [businesses]);
 
+  const countryScopedBusinesses = useMemo(
+    () => businesses.filter((b) => matchesCountry(b.city, b.source, countryFilter)),
+    [businesses, countryFilter]
+  );
+
+  const regionTabs = useMemo(() => {
+    return REGION_TAB_DEFS.filter((d) => {
+      if (d.id === "all") return true;
+      if (countryFilter === "all" || countryFilter === "sheet") return true;
+      return d.countryGroup === countryFilter;
+    })
+      .map((d) => ({
+        ...d,
+        count: countryScopedBusinesses.filter((b) => matchesRegion(b.city, b.source, d.id)).length,
+      }))
+      .filter((d) => d.id === "all" || d.count > 0 || d.id === regionFilter);
+  }, [countryScopedBusinesses, countryFilter, regionFilter]);
+
+  const regionScopedBusinesses = useMemo(
+    () =>
+      countryScopedBusinesses.filter((b) => matchesRegion(b.city, b.source, regionFilter)),
+    [countryScopedBusinesses, regionFilter]
+  );
+
+  const districtOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const b of regionScopedBusinesses) {
+      const district = getDistrictName(b.city);
+      counts.set(district, (counts.get(district) || 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 80)
+      .map(([name, count]) => ({ name, count }));
+  }, [regionScopedBusinesses]);
+
+  const districtScopedBusinesses = useMemo(() => {
+    if (districtFilter === "all") return regionScopedBusinesses;
+    return regionScopedBusinesses.filter((b) => getDistrictName(b.city) === districtFilter);
+  }, [regionScopedBusinesses, districtFilter]);
+
+  const cuisineTabs = useMemo(() => {
+    const counts = new Map<CuisineFilter, number>();
+    counts.set("all", districtScopedBusinesses.length);
+    for (const b of districtScopedBusinesses) {
+      const g = resolveCuisineGroup(b.category);
+      counts.set(g, (counts.get(g) || 0) + 1);
+    }
+    return CUISINE_TAB_DEFS.map((d) => ({
+      ...d,
+      count: counts.get(d.id) || 0,
+    })).filter((d) => d.id === "all" || d.count > 0 || d.id === cuisineFilter);
+  }, [districtScopedBusinesses, cuisineFilter]);
+
   const filteredBusinesses = useMemo(() => {
     const q = bizSearch.trim().toLowerCase();
-    return businesses.filter((b) => {
-      if (!matchesRegion(b.city, b.source, regionFilter)) return false;
+    return districtScopedBusinesses.filter((b) => {
+      if (cuisineFilter !== "all" && resolveCuisineGroup(b.category) !== cuisineFilter) {
+        return false;
+      }
+      if (qualityFilter === "with-address" && !b.address.trim()) {
+        return false;
+      }
+      if (qualityFilter === "polished" && !isBusinessPolished(b.slug)) {
+        return false;
+      }
       if (!q) return true;
       return (
         b.name.toLowerCase().includes(q) ||
@@ -113,13 +266,42 @@ export default function AdminPage() {
         b.phone.toLowerCase().includes(q)
       );
     });
-  }, [businesses, bizSearch, regionFilter]);
+  }, [districtScopedBusinesses, cuisineFilter, qualityFilter, bizSearch, isBusinessPolished]);
+
+  const hasActiveFilters = Boolean(
+    bizSearch.trim() ||
+      countryFilter !== "all" ||
+      regionFilter !== "all" ||
+      districtFilter !== "all" ||
+      cuisineFilter !== "all" ||
+      qualityFilter !== "all"
+  );
+
+  const resetAllFilters = () => {
+    setBizSearch("");
+    setCountryFilter("all");
+    setRegionFilter("all");
+    setDistrictFilter("all");
+    setCuisineFilter("all");
+    setQualityFilter("all");
+  };
+
+  const handleCountryChange = (next: CountryFilter) => {
+    setCountryFilter(next);
+    setRegionFilter("all");
+    setDistrictFilter("all");
+  };
+
+  const handleRegionChange = (next: RegionFilter) => {
+    setRegionFilter(next);
+    setDistrictFilter("all");
+  };
 
   const totalPages = Math.max(1, Math.ceil(filteredBusinesses.length / PAGE_SIZE));
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [bizSearch, regionFilter]);
+  }, [bizSearch, countryFilter, regionFilter, districtFilter, cuisineFilter, qualityFilter]);
 
   useEffect(() => {
     if (currentPage > totalPages) {
@@ -238,6 +420,129 @@ export default function AdminPage() {
       }
     }
     selectBusinessBySlug(slug);
+  };
+
+  const handleSavePagoMovil = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pmBank.trim() || !pmIdNumber.trim() || !pmPhone.trim()) {
+      toast.error("Completa Banco, Cédula/RIF y Teléfono para guardar");
+      return;
+    }
+    const saved = savePagoMovilOverride(inspectedBusiness.slug, {
+      bank: pmBank,
+      idNumber: pmIdNumber,
+      phone: pmPhone,
+    });
+    setPmBank(saved.bank);
+    setPmIdNumber(saved.idNumber);
+    setPmPhone(saved.phone);
+    setPmIsCustom(saved.isCustom);
+    toast.success(`Pago Móvil guardado para ${inspectedBusiness.name}`);
+  };
+
+  const handleResetPagoMovil = () => {
+    const defaults = resetPagoMovilOverride(inspectedBusiness.slug);
+    setPmBank(defaults.bank);
+    setPmIdNumber(defaults.idNumber);
+    setPmPhone(defaults.phone);
+    setPmIsCustom(false);
+    toast.info(`Restaurado Pago Móvil global (Banco de Venezuela) para ${inspectedBusiness.name}`);
+  };
+
+  const handleSaveTransferencia = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!trBank.trim() || !trAccountNumber.trim() || !trIdNumber.trim() || !trBeneficiary.trim()) {
+      toast.error("Completa banco, número de cuenta, cédula/RIF y titular");
+      return;
+    }
+    const saved = saveTransferenciaOverride(inspectedBusiness.slug, {
+      bank: trBank,
+      accountType: trAccountType,
+      accountNumber: trAccountNumber,
+      idNumber: trIdNumber,
+      beneficiaryName: trBeneficiary,
+    });
+    setTrBank(saved.bank);
+    setTrAccountType(saved.accountType);
+    setTrAccountNumber(saved.accountNumber);
+    setTrIdNumber(saved.idNumber);
+    setTrBeneficiary(saved.beneficiaryName);
+    setTrIsCustom(saved.isCustom);
+    toast.success(`Transferencia guardada para ${inspectedBusiness.name}`);
+  };
+
+  const handleResetTransferencia = () => {
+    const defaults = resetTransferenciaOverride(inspectedBusiness.slug);
+    setTrBank(defaults.bank);
+    setTrAccountType(defaults.accountType);
+    setTrAccountNumber(defaults.accountNumber);
+    setTrIdNumber(defaults.idNumber);
+    setTrBeneficiary(defaults.beneficiaryName);
+    setTrIsCustom(false);
+    toast.info(`Restaurada cuenta de Transferencia global para ${inspectedBusiness.name}`);
+  };
+
+  const handleSaveZelle = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!zelleEmail.trim() || !zelleHolder.trim()) {
+      toast.error("Completa el correo Zelle y el nombre del titular");
+      return;
+    }
+    const saved = saveZelleOverride(inspectedBusiness.slug, {
+      email: zelleEmail,
+      accountHolder: zelleHolder,
+      bankName: zelleBank,
+    });
+    setZelleEmail(saved.email);
+    setZelleHolder(saved.accountHolder);
+    setZelleBank(saved.bankName);
+    setZelleIsCustom(saved.isCustom);
+    toast.success(`Zelle guardado para ${inspectedBusiness.name}`);
+  };
+
+  const handleResetZelle = () => {
+    const defaults = resetZelleOverride(inspectedBusiness.slug);
+    setZelleEmail(defaults.email);
+    setZelleHolder(defaults.accountHolder);
+    setZelleBank(defaults.bankName);
+    setZelleIsCustom(false);
+    toast.info(`Restaurado Zelle global para ${inspectedBusiness.name}`);
+  };
+
+  const handleCreatePromoCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsedVal = parseFloat(newPromoValue);
+    const result = savePromoCode({
+      code: newPromoCode,
+      businessSlug: newPromoScope === "all" ? "ALL" : inspectedBusiness.slug,
+      discountType: newPromoType,
+      value: parsedVal,
+    });
+
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+
+    setNewPromoCode("");
+    setPromoListVersion((v) => v + 1);
+    toast.success(`Código ${result.rule.code} creado`, {
+      description:
+        result.rule.businessSlug === "ALL"
+          ? "Válido en todos los restaurantes"
+          : `Exclusivo para ${inspectedBusiness.name}`,
+    });
+  };
+
+  const handleTogglePromo = (id: string) => {
+    togglePromoCodeActive(id);
+    setPromoListVersion((v) => v + 1);
+  };
+
+  const handleDeletePromo = (id: string, code: string) => {
+    deletePromoCode(id);
+    setPromoListVersion((v) => v + 1);
+    toast.info(`Código ${code} eliminado`);
   };
 
   const handlePolishWithAI = async () => {
@@ -370,7 +675,7 @@ export default function AdminPage() {
       </header>
 
       {/* Main Workspace */}
-      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 lg:pt-8 pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Selected Microsite Actions + Global Options */}
           <aside className="lg:col-span-4 space-y-5">
@@ -492,6 +797,404 @@ export default function AdminPage() {
                   <span>Previsualizar con tour de bienvenida</span>
                 </button>
               </div>
+            </section>
+
+            {/* Per-Restaurant Payment Settings (Pago Móvil, Transferencia, Zelle) */}
+            <section className="bg-white border border-[#E6E0D4] rounded-xl p-5 space-y-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Landmark className="w-4 h-4 text-[#C85A2B]" />
+                    <h2 className="text-sm font-semibold text-[#1F1D1A]">
+                      Cuentas de pago del local
+                    </h2>
+                  </div>
+                  <p className="text-[11px] text-[#6B655D] mt-0.5 truncate max-w-[230px]">
+                    {inspectedBusiness.name}
+                  </p>
+                </div>
+                <span
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-md shrink-0 ${
+                    (adminPaymentTab === "pago-movil" && pmIsCustom) ||
+                    (adminPaymentTab === "transferencia" && trIsCustom) ||
+                    (adminPaymentTab === "zelle" && zelleIsCustom)
+                      ? "bg-[#3E4528]/12 text-[#3E4528]"
+                      : "bg-[#F4F1EA] text-[#6B655D]"
+                  }`}
+                >
+                  {(adminPaymentTab === "pago-movil" && pmIsCustom) ||
+                  (adminPaymentTab === "transferencia" && trIsCustom) ||
+                  (adminPaymentTab === "zelle" && zelleIsCustom)
+                    ? "Personalizado"
+                    : "Global"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-1 p-1 bg-[#F2EFE8] rounded-lg border border-[#E6E0D4]">
+                {[
+                  { id: "pago-movil" as const, label: "Pago Móvil" },
+                  { id: "transferencia" as const, label: "Transferencia" },
+                  { id: "zelle" as const, label: "Zelle" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setAdminPaymentTab(tab.id)}
+                    className={`py-1.5 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      adminPaymentTab === tab.id
+                        ? "bg-white text-[#1F1D1A] shadow-xs"
+                        : "text-[#6B655D] hover:text-[#1F1D1A]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {adminPaymentTab === "pago-movil" && (
+                <form onSubmit={handleSavePagoMovil} className="space-y-2.5 text-xs">
+                  <div>
+                    <label className="block text-[#4A463F] font-medium mb-1">Banco</label>
+                    <input
+                      type="text"
+                      value={pmBank}
+                      onChange={(e) => setPmBank(e.target.value)}
+                      placeholder="Banco de Venezuela"
+                      className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-3 py-2 text-[#1F1D1A] outline-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[#4A463F] font-medium mb-1">
+                        Cédula / RIF
+                      </label>
+                      <input
+                        type="text"
+                        value={pmIdNumber}
+                        onChange={(e) => setPmIdNumber(e.target.value)}
+                        placeholder="19841786"
+                        className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-3 py-2 font-mono text-[#1F1D1A] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[#4A463F] font-medium mb-1">Teléfono</label>
+                      <input
+                        type="text"
+                        value={pmPhone}
+                        onChange={(e) => setPmPhone(e.target.value)}
+                        placeholder="4149686441"
+                        className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-3 py-2 font-mono text-[#1F1D1A] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="submit"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#3E4528] hover:bg-[#2E341D] text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Guardar Pago Móvil</span>
+                    </button>
+                    {pmIsCustom && (
+                      <button
+                        type="button"
+                        onClick={handleResetPagoMovil}
+                        title="Restaurar cuenta global (Banco de Venezuela)"
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-[#DCD6C8] bg-[#FAF8F4] hover:bg-[#EAE6DC] text-[#4A463F] text-xs font-medium transition-colors cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Global</span>
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+
+              {adminPaymentTab === "transferencia" && (
+                <form onSubmit={handleSaveTransferencia} className="space-y-2.5 text-xs">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[#4A463F] font-medium mb-1">Banco</label>
+                      <input
+                        type="text"
+                        value={trBank}
+                        onChange={(e) => setTrBank(e.target.value)}
+                        placeholder="Banco de Venezuela"
+                        className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-2.5 py-2 text-[#1F1D1A] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[#4A463F] font-medium mb-1">Tipo</label>
+                      <select
+                        value={trAccountType}
+                        onChange={(e) => setTrAccountType(e.target.value)}
+                        className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-2.5 py-2 text-[#1F1D1A] outline-none"
+                      >
+                        <option value="Cuenta Corriente">Cuenta Corriente</option>
+                        <option value="Cuenta de Ahorro">Cuenta de Ahorro</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[#4A463F] font-medium mb-1">
+                      Número de cuenta (20 dígitos)
+                    </label>
+                    <input
+                      type="text"
+                      value={trAccountNumber}
+                      onChange={(e) => setTrAccountNumber(e.target.value)}
+                      placeholder="01020552210000198417"
+                      className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-3 py-2 font-mono text-[#1F1D1A] outline-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[#4A463F] font-medium mb-1">
+                        Cédula / RIF
+                      </label>
+                      <input
+                        type="text"
+                        value={trIdNumber}
+                        onChange={(e) => setTrIdNumber(e.target.value)}
+                        placeholder="V-19841786"
+                        className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-2.5 py-2 font-mono text-[#1F1D1A] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[#4A463F] font-medium mb-1">Titular</label>
+                      <input
+                        type="text"
+                        value={trBeneficiary}
+                        onChange={(e) => setTrBeneficiary(e.target.value)}
+                        placeholder="Inversiones Gastronómicas C.A."
+                        className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-2.5 py-2 text-[#1F1D1A] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="submit"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#3E4528] hover:bg-[#2E341D] text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Guardar Transferencia</span>
+                    </button>
+                    {trIsCustom && (
+                      <button
+                        type="button"
+                        onClick={handleResetTransferencia}
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-[#DCD6C8] bg-[#FAF8F4] hover:bg-[#EAE6DC] text-[#4A463F] text-xs font-medium transition-colors cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Global</span>
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+
+              {adminPaymentTab === "zelle" && (
+                <form onSubmit={handleSaveZelle} className="space-y-2.5 text-xs">
+                  <div>
+                    <label className="block text-[#4A463F] font-medium mb-1">Correo Zelle</label>
+                    <input
+                      type="email"
+                      value={zelleEmail}
+                      onChange={(e) => setZelleEmail(e.target.value)}
+                      placeholder="pagos@saboresvenezuela.com"
+                      className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-3 py-2 font-mono text-[#1F1D1A] outline-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[#4A463F] font-medium mb-1">Titular</label>
+                      <input
+                        type="text"
+                        value={zelleHolder}
+                        onChange={(e) => setZelleHolder(e.target.value)}
+                        placeholder="Inversiones Gastronómicas LLC"
+                        className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-2.5 py-2 text-[#1F1D1A] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[#4A463F] font-medium mb-1">Banco EE. UU.</label>
+                      <input
+                        type="text"
+                        value={zelleBank}
+                        onChange={(e) => setZelleBank(e.target.value)}
+                        placeholder="Chase Bank"
+                        className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-2.5 py-2 text-[#1F1D1A] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="submit"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#3E4528] hover:bg-[#2E341D] text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Guardar Zelle</span>
+                    </button>
+                    {zelleIsCustom && (
+                      <button
+                        type="button"
+                        onClick={handleResetZelle}
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-[#DCD6C8] bg-[#FAF8F4] hover:bg-[#EAE6DC] text-[#4A463F] text-xs font-medium transition-colors cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Global</span>
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+            </section>
+
+            {/* Promo Codes Manager */}
+            <section className="bg-white border border-[#E6E0D4] rounded-xl p-5 space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Tag className="w-4 h-4 text-[#C85A2B]" />
+                  <h2 className="text-sm font-semibold text-[#1F1D1A]">Códigos promocionales</h2>
+                </div>
+                <span className="text-xs font-mono text-[#6B655D] tabular-nums">
+                  {inspectedPromoCodes.length}
+                </span>
+              </div>
+
+              <form onSubmit={handleCreatePromoCode} className="space-y-2.5 text-xs">
+                <div className="grid grid-cols-12 gap-2">
+                  <div className="col-span-6">
+                    <label className="block text-[#4A463F] font-medium mb-1">Código</label>
+                    <input
+                      type="text"
+                      value={newPromoCode}
+                      onChange={(e) => setNewPromoCode(e.target.value.toUpperCase())}
+                      placeholder="PROMO10"
+                      className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-2.5 py-2 font-mono uppercase text-[#1F1D1A] outline-none"
+                    />
+                  </div>
+                  <div className="col-span-3">
+                    <label className="block text-[#4A463F] font-medium mb-1">Tipo</label>
+                    <select
+                      value={newPromoType}
+                      onChange={(e) => setNewPromoType(e.target.value as "percent" | "fixed")}
+                      className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-2 py-2 text-[#1F1D1A] outline-none"
+                    >
+                      <option value="percent">%</option>
+                      <option value="fixed">$ USD</option>
+                    </select>
+                  </div>
+                  <div className="col-span-3">
+                    <label className="block text-[#4A463F] font-medium mb-1">Valor</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      value={newPromoValue}
+                      onChange={(e) => setNewPromoValue(e.target.value)}
+                      className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-2 py-2 font-mono tabular-nums text-[#1F1D1A] outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1 p-1 bg-[#F2EFE8] rounded-lg border border-[#E6E0D4]">
+                  <button
+                    type="button"
+                    onClick={() => setNewPromoScope("local")}
+                    className={`py-1.5 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                      newPromoScope === "local"
+                        ? "bg-white text-[#1F1D1A] shadow-xs"
+                        : "text-[#6B655D] hover:text-[#1F1D1A]"
+                    }`}
+                  >
+                    Solo este local
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNewPromoScope("all")}
+                    className={`py-1.5 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                      newPromoScope === "all"
+                        ? "bg-white text-[#1F1D1A] shadow-xs"
+                        : "text-[#6B655D] hover:text-[#1F1D1A]"
+                    }`}
+                  >
+                    Global (todos)
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#C85A2B] hover:bg-[#A5451C] text-white text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Crear código promocional</span>
+                </button>
+              </form>
+
+              {inspectedPromoCodes.length === 0 ? (
+                <div className="border border-dashed border-[#DCD6C8] rounded-lg p-3 text-center text-[11px] text-[#6B655D]">
+                  No hay códigos creados para {inspectedBusiness.name}. Crea el primero arriba.
+                </div>
+              ) : (
+                <div className="border border-[#EAE5DC] rounded-lg divide-y divide-[#F0ECE3] text-xs">
+                  {inspectedPromoCodes.map((promo) => (
+                    <div
+                      key={promo.id}
+                      className="px-3 py-2 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`font-mono font-bold ${
+                              promo.active ? "text-[#1F1D1A]" : "text-[#8A847B] line-through"
+                            }`}
+                          >
+                            {promo.code}
+                          </span>
+                          <span className="text-[11px] font-mono text-[#3E4528] tabular-nums">
+                            {promo.discountType === "percent"
+                              ? `${promo.value}%`
+                              : `$${promo.value.toFixed(2)}`}
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-[#7A746B]">
+                          {promo.businessSlug === "ALL" ? "Global" : "Local"}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePromo(promo.id)}
+                          className={`px-2 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+                            promo.active
+                              ? "bg-[#3E4528]/12 text-[#3E4528] hover:bg-[#3E4528]/20"
+                              : "bg-[#F4F1EA] text-[#6B655D] hover:bg-[#EAE5DC]"
+                          }`}
+                        >
+                          {promo.active ? "Activo" : "Pausado"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePromo(promo.id, promo.code)}
+                          aria-label={`Eliminar código ${promo.code}`}
+                          className="p-1 text-[#8A847B] hover:text-[#C85A2B] transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
 
             {/* Create & Bulk Import Actions */}
@@ -675,44 +1378,178 @@ export default function AdminPage() {
                 </span>
               </div>
 
-              {/* Search Input */}
-              <div className="relative">
-                <Search className="w-4 h-4 text-[#7A746B] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={bizSearch}
-                  onChange={(e) => setBizSearch(e.target.value)}
-                  placeholder="Buscar por nombre, correo, ciudad, teléfono o categoría..."
-                  className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg pl-10 pr-9 py-2 text-sm text-[#1F1D1A] placeholder-[#8A847B] outline-none transition-colors"
-                />
-                {bizSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setBizSearch("")}
-                    aria-label="Limpiar búsqueda"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7A746B] hover:text-[#1F1D1A]"
+              {/* Search & Quick Filter Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div className="relative sm:col-span-8">
+                  <Search className="w-4 h-4 text-[#7A746B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={bizSearch}
+                    onChange={(e) => setBizSearch(e.target.value)}
+                    placeholder="Buscar por nombre, correo, ciudad, teléfono o categoría..."
+                    className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg pl-10 pr-9 py-2 text-sm text-[#1F1D1A] placeholder-[#8A847B] outline-none transition-colors"
+                  />
+                  {bizSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setBizSearch("")}
+                      aria-label="Limpiar búsqueda"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7A746B] hover:text-[#1F1D1A]"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="sm:col-span-4 flex items-center gap-2">
+                  <select
+                    value={qualityFilter}
+                    onChange={(e) =>
+                      setQualityFilter(e.target.value as "all" | "with-address" | "polished")
+                    }
+                    aria-label="Filtrar por estado de ficha"
+                    className="w-full bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-3 py-2 text-xs font-medium text-[#1F1D1A] outline-none cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
+                    <option value="all">Todas las fichas</option>
+                    <option value="with-address">Con dirección física</option>
+                    <option value="polished">Optimizadas con IA</option>
+                  </select>
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={resetAllFilters}
+                      className="px-3 py-2 rounded-lg border border-[#DCD6C8] bg-white hover:bg-[#EAE6DC] text-[#4A463F] text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Limpiar
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {/* Interactive Regional Filter Tabs */}
-              <div className="flex flex-wrap gap-1.5">
-                {regionTabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setRegionFilter(tab.id)}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
-                      regionFilter === tab.id
-                        ? "bg-[#3E4528] text-white"
-                        : "bg-[#F4F1EA] text-[#4A463F] hover:bg-[#EAE5DC] hover:text-[#1F1D1A]"
-                    }`}
-                  >
-                    {tab.label} ({tab.count})
-                  </button>
-                ))}
+              {/* Level 1: Country Filter + District Drill-Down */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pt-1">
+                <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F2EFE8] rounded-lg border border-[#E6E0D4]">
+                  {countryTabs.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => handleCountryChange(tab.id)}
+                      className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                        countryFilter === tab.id
+                          ? "bg-white text-[#1F1D1A] shadow-xs"
+                          : "text-[#6B655D] hover:text-[#1F1D1A]"
+                      }`}
+                    >
+                      {tab.label} ({tab.count.toLocaleString("es-VE")})
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {(countryFilter === "all" || countryFilter === "sheet") && (
+                    <select
+                      value={regionFilter}
+                      onChange={(e) => handleRegionChange(e.target.value as RegionFilter)}
+                      aria-label="Filtrar por región o estado"
+                      className="bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-3 py-1.5 text-xs font-medium text-[#1F1D1A] outline-none cursor-pointer max-w-[210px]"
+                    >
+                      <option value="all">Región / Estado: Todas</option>
+                      <optgroup label="Perú">
+                        {regionTabs
+                          .filter((t) => t.countryGroup === "peru")
+                          .map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.label} ({t.count})
+                            </option>
+                          ))}
+                      </optgroup>
+                      <optgroup label="Venezuela">
+                        {regionTabs
+                          .filter((t) => t.countryGroup === "venezuela")
+                          .map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.label} ({t.count})
+                            </option>
+                          ))}
+                      </optgroup>
+                      <optgroup label="Ecuador">
+                        {regionTabs
+                          .filter((t) => t.countryGroup === "ecuador")
+                          .map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.label} ({t.count})
+                            </option>
+                          ))}
+                      </optgroup>
+                    </select>
+                  )}
+
+                  {districtOptions.length > 1 && (
+                    <select
+                      value={districtFilter}
+                      onChange={(e) => setDistrictFilter(e.target.value)}
+                      aria-label="Filtrar por ciudad o distrito"
+                      className="bg-[#FAF8F4] border border-[#DCD6C8] focus:border-[#3E4528] rounded-lg px-3 py-1.5 text-xs font-medium text-[#1F1D1A] outline-none cursor-pointer max-w-[220px]"
+                    >
+                      <option value="all">
+                        Ciudad / Distrito: Todos ({districtOptions.length})
+                      </option>
+                      {districtOptions.map((d) => (
+                        <option key={d.name} value={d.name}>
+                          {d.name} ({d.count})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              </div>
+
+              {/* Level 2: Country-Scoped Interactive Region Tabs */}
+              {countryFilter !== "all" && countryFilter !== "sheet" && (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-medium text-[#6B655D]">
+                    Regiones / Estados
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {regionTabs.map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => handleRegionChange(tab.id)}
+                        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                          regionFilter === tab.id
+                            ? "bg-[#3E4528] text-white"
+                            : "bg-[#F4F1EA] text-[#4A463F] hover:bg-[#EAE5DC] hover:text-[#1F1D1A]"
+                        }`}
+                      >
+                        {tab.label} ({tab.count})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Level 3: Cuisine Category Tabs */}
+              <div className="space-y-1.5 pt-2 border-t border-[#F0ECE3]">
+                <p className="text-[11px] font-medium text-[#6B655D]">
+                  Categoría culinaria
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {cuisineTabs.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setCuisineFilter(tab.id)}
+                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                        cuisineFilter === tab.id
+                          ? "bg-[#C85A2B] text-white"
+                          : "bg-[#FAF8F4] border border-[#E6E0D4] text-[#4A463F] hover:bg-[#F2EFE8] hover:text-[#1F1D1A]"
+                      }`}
+                    >
+                      {tab.label} ({tab.count})
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -827,17 +1664,14 @@ export default function AdminPage() {
                     <tr>
                       <td colSpan={6} className="py-12 px-4 text-center">
                         <p className="text-sm font-medium text-[#1F1D1A]">
-                          No se encontraron microsites para "{bizSearch}"
+                          No se encontraron microsites con los filtros actuales
                         </p>
                         <p className="text-xs text-[#6B655D] mt-1">
-                          Prueba limpiando el filtro de búsqueda o cambiando la región seleccionada.
+                          Prueba limpiando la búsqueda o cambiando país, distrito o categoría culinaria.
                         </p>
                         <button
                           type="button"
-                          onClick={() => {
-                            setBizSearch("");
-                            setRegionFilter("all");
-                          }}
+                          onClick={resetAllFilters}
                           className="mt-3 px-4 py-2 rounded-lg bg-[#3E4528] text-white text-xs font-semibold hover:bg-[#2E341D] transition-colors cursor-pointer"
                         >
                           Mostrar todos

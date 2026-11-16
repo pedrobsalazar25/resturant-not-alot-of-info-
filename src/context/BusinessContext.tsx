@@ -9,11 +9,15 @@ import { THIRD_SHEET_BUSINESSES } from "@/data/thirdSheetBusinesses";
 import { FOURTH_SHEET_BUSINESSES } from "@/data/fourthSheetBusinesses";
 import { FIFTH_SHEET_BUSINESSES } from "@/data/fifthSheetBusinesses";
 import { SIXTH_SHEET_BUSINESSES } from "@/data/sixthSheetBusinesses";
+import { SEVENTH_SHEET_BUSINESSES } from "@/data/seventhSheetBusinesses";
+import { EIGHTH_SHEET_BUSINESSES } from "@/data/eighthSheetBusinesses";
 
 const COMBINED_INITIAL_BUSINESSES: BusinessProfile[] = (() => {
   const seen = new Set<string>();
   const list: BusinessProfile[] = [];
   for (const b of [
+    ...EIGHTH_SHEET_BUSINESSES,
+    ...SEVENTH_SHEET_BUSINESSES,
     ...SIXTH_SHEET_BUSINESSES,
     ...FIFTH_SHEET_BUSINESSES,
     ...FOURTH_SHEET_BUSINESSES,

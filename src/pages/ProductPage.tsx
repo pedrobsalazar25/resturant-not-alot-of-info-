@@ -1,5 +1,15 @@
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, Minus, Plus, ChevronRight, Share2, Star, Clock, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  Minus,
+  Plus,
+  ChevronRight,
+  Share2,
+  Star,
+  Clock,
+  Sparkles,
+  MessageSquarePlus,
+} from "lucide-react";
 import { useState, useEffect } from "react";
 import Autoplay from "embla-carousel-autoplay";
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
@@ -17,6 +27,7 @@ const ProductPage = () => {
   const { formatDualPrice } = useCurrency();
   const { activeBusiness } = useBusiness();
   const [quantity, setQuantity] = useState(1);
+  const [itemNote, setItemNote] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
   const [heroLoaded, setHeroLoaded] = useState<Record<number, boolean>>({});
   const [heroApi, setHeroApi] = useState<CarouselApi>();
@@ -63,8 +74,28 @@ const ProductPage = () => {
     bebidas: "Bebidas",
   };
 
+  const quickNoteSuggestions =
+    item.category === "bebidas"
+      ? ["Sin hielo", "Poco hielo", "Bien fría", "Sin azúcar"]
+      : item.category === "postres"
+        ? ["Sin sirope", "Poco dulce", "Para regalo", "Cubiertos aparte"]
+        : ["Sin cebolla", "Salsa aparte", "Bien cocido", "Sin picante"];
+
+  const toggleSuggestion = (tag: string) => {
+    const parts = itemNote
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const exists = parts.some((p) => p.toLowerCase() === tag.toLowerCase());
+    if (exists) {
+      setItemNote(parts.filter((p) => p.toLowerCase() !== tag.toLowerCase()).join(", "));
+    } else {
+      setItemNote([...parts, tag].join(", "));
+    }
+  };
+
   const handleAddToCart = () => {
-    for (let i = 0; i < quantity; i++) addItem(item);
+    addItem(item, quantity, itemNote);
     toast.success(`${item.name} agregado al pedido`);
     navigate(-1);
   };
@@ -234,8 +265,52 @@ const ProductPage = () => {
           {item.description}
         </p>
 
+        {/* Quick Kitchen Note */}
+        <div className="mt-5 bg-white border border-[#EAE5DC] rounded-2xl p-3.5 space-y-2.5 shadow-[0_2px_10px_rgba(28,22,18,0.03)]">
+          <label
+            htmlFor="dish-quick-note"
+            className="flex items-center gap-1.5 text-xs font-body font-semibold text-[#1F1D1A]"
+          >
+            <MessageSquarePlus className="w-3.5 h-3.5 text-[#C85A2B]" />
+            <span>Nota rápida para este plato (opcional)</span>
+          </label>
+
+          <div className="flex flex-wrap gap-1.5">
+            {quickNoteSuggestions.map((tag) => {
+              const active = itemNote
+                .split(",")
+                .map((s) => s.trim().toLowerCase())
+                .includes(tag.toLowerCase());
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => toggleSuggestion(tag)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-body font-medium transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#3E4528] text-white"
+                      : "bg-[#FAF8F4] border border-[#E2DDD2] text-[#4D4842] hover:border-[#3E4528]/40"
+                  }`}
+                >
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
+
+          <input
+            id="dish-quick-note"
+            type="text"
+            maxLength={120}
+            value={itemNote}
+            onChange={(e) => setItemNote(e.target.value)}
+            placeholder="Ej. Sin cebolla, salsa aparte, extra servilletas..."
+            className="w-full min-h-[42px] bg-[#FAF8F4] border border-[#E2DDD2] focus:border-[#3E4528] rounded-xl px-3 py-2 text-xs font-body text-[#1F1D1A] placeholder-[#9A948B] outline-none"
+          />
+        </div>
+
         {/* Contiguous Purchase Module */}
-        <div className="mt-6 flex items-center gap-3">
+        <div className="mt-5 flex items-center gap-3">
           <div className="flex items-center gap-2 bg-white border border-[#E5DFD3] rounded-full px-2 h-12 shrink-0 shadow-xs">
             <button
               onClick={() => setQuantity(Math.max(1, quantity - 1))}

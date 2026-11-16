@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|microsites-export\\.csv).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -20,6 +20,7 @@ import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useBusiness } from "@/context/BusinessContext";
 import { getPagoMovilCredentials } from "@/lib/checkoutConfig";
+import { isVenezuelanBusiness } from "@/lib/adminConfig";
 
 export interface PagoMovilOrderState {
   businessName: string;
@@ -108,6 +109,13 @@ const PagoMovilPage = () => {
   const businessSlug = orderState?.businessSlug || activeBusiness.slug;
   const businessName = orderState?.businessName || activeBusiness.name;
   const businessPhone = orderState?.businessPhone || activeBusiness.phone || "584249147877";
+  const isVenezuelanSite = isVenezuelanBusiness(activeBusiness);
+
+  useEffect(() => {
+    if (!isVenezuelanSite) {
+      navigate(`/b/${businessSlug}/carrito`, { replace: true });
+    }
+  }, [isVenezuelanSite, businessSlug, navigate]);
 
   const pagoMovilDetails = useMemo(
     () => getPagoMovilCredentials(businessSlug),
@@ -201,6 +209,10 @@ const PagoMovilPage = () => {
     toast.success("Pedido vaciado del carrito");
     navigate(`/b/${businessSlug}/cocina`);
   };
+
+  if (!isVenezuelanSite) {
+    return null;
+  }
 
   if (effectiveUsd <= 0) {
     return (

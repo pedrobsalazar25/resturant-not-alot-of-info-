@@ -40,6 +40,7 @@ import {
   normalizeBaseDomain,
   matchesCountry,
   matchesRegion,
+  isVenezuelanBusiness,
   resolveCuisineGroup,
   getDistrictName,
   getCityBadge,
@@ -154,6 +155,16 @@ export default function AdminPage() {
   );
 
   const inspectedIsPolished = isBusinessPolished(inspectedBusiness.slug);
+  const inspectedIsVenezuelan = useMemo(
+    () => isVenezuelanBusiness(inspectedBusiness),
+    [inspectedBusiness]
+  );
+
+  useEffect(() => {
+    if (!inspectedIsVenezuelan && adminPaymentTab === "pago-movil") {
+      setAdminPaymentTab("transferencia");
+    }
+  }, [inspectedIsVenezuelan, adminPaymentTab]);
 
   useEffect(() => {
     const pm = getPagoMovilCredentials(inspectedBusiness.slug);
@@ -815,14 +826,14 @@ export default function AdminPage() {
                 </div>
                 <span
                   className={`text-[11px] font-medium px-2 py-0.5 rounded-md shrink-0 ${
-                    (adminPaymentTab === "pago-movil" && pmIsCustom) ||
+                    (inspectedIsVenezuelan && adminPaymentTab === "pago-movil" && pmIsCustom) ||
                     (adminPaymentTab === "transferencia" && trIsCustom) ||
                     (adminPaymentTab === "zelle" && zelleIsCustom)
                       ? "bg-[#3E4528]/12 text-[#3E4528]"
                       : "bg-[#F4F1EA] text-[#6B655D]"
                   }`}
                 >
-                  {(adminPaymentTab === "pago-movil" && pmIsCustom) ||
+                  {(inspectedIsVenezuelan && adminPaymentTab === "pago-movil" && pmIsCustom) ||
                   (adminPaymentTab === "transferencia" && trIsCustom) ||
                   (adminPaymentTab === "zelle" && zelleIsCustom)
                     ? "Personalizado"
@@ -830,9 +841,15 @@ export default function AdminPage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-1 p-1 bg-[#F2EFE8] rounded-lg border border-[#E6E0D4]">
+              <div
+                className={`grid gap-1 p-1 bg-[#F2EFE8] rounded-lg border border-[#E6E0D4] ${
+                  inspectedIsVenezuelan ? "grid-cols-3" : "grid-cols-2"
+                }`}
+              >
                 {[
-                  { id: "pago-movil" as const, label: "Pago Móvil" },
+                  ...(inspectedIsVenezuelan
+                    ? [{ id: "pago-movil" as const, label: "Pago Móvil" }]
+                    : []),
                   { id: "transferencia" as const, label: "Transferencia" },
                   { id: "zelle" as const, label: "Zelle" },
                 ].map((tab) => (
@@ -851,7 +868,7 @@ export default function AdminPage() {
                 ))}
               </div>
 
-              {adminPaymentTab === "pago-movil" && (
+              {inspectedIsVenezuelan && adminPaymentTab === "pago-movil" && (
                 <form onSubmit={handleSavePagoMovil} className="space-y-2.5 text-xs">
                   <div>
                     <label className="block text-[#4A463F] font-medium mb-1">Banco</label>

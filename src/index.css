@@ -193,6 +193,15 @@ h1, h2, h3, h4, h5, h6 {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+html:not([data-tawk-open="true"]) .widget-visible,
+html:not([data-tawk-open="true"]) #tawk-bubble-container,
+html:not([data-tawk-open="true"]) [id^="tawk-"],
+html:not([data-tawk-open="true"]) iframe[title*="chat" i][src*="tawk"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 @media (max-width: 767.98px) {
   .widget-visible,
   #tawk-bubble-container,

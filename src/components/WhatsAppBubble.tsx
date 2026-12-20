@@ -10,7 +10,7 @@ const WhatsAppBubble = () => {
       href={`https://wa.me/${phone}?text=${greeting}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-20 md:bottom-24 right-4 z-40 w-14 h-14 rounded-full bg-[#25D366] flex items-center justify-center shadow-lg animate-float hover:scale-110 transition-transform"
+      className="fixed bottom-20 right-4 z-40 w-14 h-14 rounded-full bg-[#25D366] flex md:hidden items-center justify-center shadow-lg animate-float hover:scale-110 transition-transform"
       aria-label={`Contactar por WhatsApp a ${activeBusiness.name}`}
     >
       <svg className="w-7 h-7" viewBox="0 0 24 24" fill="white">

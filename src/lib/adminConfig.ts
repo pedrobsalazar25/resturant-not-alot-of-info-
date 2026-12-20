@@ -98,6 +98,33 @@ export function matchesCountry(
   return !isPeru && !isEcuador;
 }
 
+export function isVenezuelanBusiness(business: { city?: string; phone?: string }): boolean {
+  const lower = (business.city || "").toLowerCase();
+  const isNonVeCity =
+    lower.includes("perú") ||
+    lower.includes("peru") ||
+    lower.includes("ecuador") ||
+    lower.includes("colombia") ||
+    lower.includes("chile") ||
+    lower.includes("argentina") ||
+    lower.includes("méxico") ||
+    lower.includes("mexico") ||
+    lower.includes("panamá") ||
+    lower.includes("panama") ||
+    lower.includes("españa") ||
+    lower.includes("espana");
+
+  if (isNonVeCity) return false;
+  if (lower.includes("venezuela")) return true;
+
+  const digits = (business.phone || "").replace(/\D/g, "");
+  if (digits.length >= 8 && !digits.startsWith("58")) {
+    return false;
+  }
+
+  return true;
+}
+
 export type CuisineFilter =
   | "all"
   | "cevicheria"

@@ -1,11 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, Tag, Truck, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useBusiness } from "@/context/BusinessContext";
 import type { PagoMovilOrderState } from "@/pages/PagoMovilPage";
+import { isVenezuelanBusiness } from "@/lib/adminConfig";
 import {
   UNIVERSAL_DELIVERY_ZONES,
   calculateCheckoutTotals,
@@ -33,6 +34,25 @@ const CartPage = () => {
   const [promoError, setPromoError] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Efectivo");
+
+  const isVenezuelanSite = useMemo(
+    () => isVenezuelanBusiness(activeBusiness),
+    [activeBusiness]
+  );
+
+  const availablePaymentMethods = useMemo<PaymentMethod[]>(
+    () =>
+      isVenezuelanSite
+        ? ["Efectivo", "Pago Móvil", "Transferencia", "Zelle"]
+        : ["Efectivo", "Transferencia", "Zelle"],
+    [isVenezuelanSite]
+  );
+
+  useEffect(() => {
+    if (!isVenezuelanSite && paymentMethod === "Pago Móvil") {
+      setPaymentMethod("Efectivo");
+    }
+  }, [isVenezuelanSite, paymentMethod]);
 
   const phone = activeBusiness.phone || "584249147877";
   const effectiveRate = bcvRate || 75.0;
@@ -376,23 +396,25 @@ const CartPage = () => {
             <label className="block text-xs font-body font-medium text-[#4D4842] mb-1.5">
               Método de Pago
             </label>
-            <div className="grid grid-cols-2 gap-1.5">
-              {(["Efectivo", "Pago Móvil", "Transferencia", "Zelle"] as PaymentMethod[]).map(
-                (m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setPaymentMethod(m)}
-                    className={`py-2 text-xs font-body rounded-full transition-colors ${
-                      paymentMethod === m
-                        ? "bg-[#3E4528] text-white font-semibold"
-                        : "bg-[#EAE6DC] text-[#4A463F] hover:bg-[#DFDAD0]"
-                    }`}
-                  >
-                    {m}
-                  </button>
-                )
-              )}
+            <div
+              className={`grid gap-1.5 ${
+                availablePaymentMethods.length === 3 ? "grid-cols-3" : "grid-cols-2"
+              }`}
+            >
+              {availablePaymentMethods.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setPaymentMethod(m)}
+                  className={`py-2 text-xs font-body rounded-full transition-colors cursor-pointer ${
+                    paymentMethod === m
+                      ? "bg-[#3E4528] text-white font-semibold"
+                      : "bg-[#EAE6DC] text-[#4A463F] hover:bg-[#DFDAD0]"
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
             </div>
           </div>
 
